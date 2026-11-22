@@ -92,10 +92,11 @@ How to use them:
 
 CK also scrapes the public Facebook ad library itself, for competitor pages people chose to follow.
 - Pages are organized in **scrape groups**: a named competitor or competitor type (for example one arbitrage network's advertisers). A page belongs to one group only.
-- Each followed page is scraped about once a day at most, a few screens of its active ads, most-shown first. Pages whose last scrape found no new ads are scraped less often. A page with no active ads is paused (keeps its ads, not scraped).
+- Each followed page is scraped about once a day at most, a few screens of its active ads, most-shown first. Pages whose last scrape found no new ads are scraped less often. A page with no active ads is paused (not scraped) and its saved ads are deleted.
 - People can also scrape a landing domain by hand: its ads come in, and unknown pages running them are added to the group.
 - Only **image ads** are kept (carousels keep the first card's image); video ads and product-catalog ads are skipped.
-- An ad is saved once, the first time it is seen, and never updated. Ads are kept until their page is disabled; there is no 30-day limit.
+- Only ads that have been **running at least a minimum number of days** (admin setting, 5 by default) are saved; younger ones are saved by a later scrape once they are old enough. Ads without a start date are saved anyway.
+- An ad is saved once, the first time it is seen; its content is never updated. Ads that stopped running are deleted when a scrape reads the page's whole active list and they are not in it, so every saved ad was running when its page was last fully read. Big pages are rarely read in full, so some of their saved ads may have stopped. Otherwise ads are kept until their page is disabled; there is no 30-day limit.
 - The image is copied when the ad is saved, then the same analysis as for AdPlexity runs: `imageText` (OCR), `language`, `vertical` (Coinis name). The image text rules above apply the same way.
 
 Differences from AdPlexity:
