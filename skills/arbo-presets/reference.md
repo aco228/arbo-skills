@@ -42,7 +42,7 @@ An adset must pass **every** set field. Lists that are omitted or empty don't fi
 | `profitTrends` | Profit direction: `Flat`, `Up`, `Down`. |
 | `trafficProviders` | `Facebook`, `Tiktok`, `Taboola`. |
 | `adsetOrigins` | How the adset was created: `RegularPublish`, `LostAndFound`, `AiCloneAdset`, `AiCloneWithCap`, `AiReplicate`, `TrafficAdsetClone`, `TrafficAdsetCloneWithCap`, `TrafficAdsetCloneToCountry`, `TransferToAccount`, `TransferToTiktok`, `Ui_CountryPublish`. |
-| `accountTypes` | Account family of the adset's feed: `FLW`, `OH`, `Yahoo`, `MiraSearch`, `YahooTaku`, `YahooMediaWave`. |
+| `accountTypes` | Account family of the adset's feed: `FLW`, `OH`, `YahooCodefuel`, `MiraSearch`, `YahooTaku`, `YahooMediaWave`, `YahooRise`. |
 | `affiliates` | Feed (affiliate) ids, from `get_affiliate_providers`. |
 | `trafficAccountNames` | Exact traffic account names. Avoid these in automated presets. |
 | `tagNames` | Keeps adsets that carry at least one of these tags. |
