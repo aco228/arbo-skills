@@ -60,7 +60,7 @@ Loading is the slow part: **load once per query** and reuse the list. One load a
 | `AddError(string message)` | A message from the query to its reader about a problem in the data ("no adsets matched the country"). |
 | `AddNote(string message)` | An informational message ("today's stats are partial"). |
 
-Limits: at most 50 `AddData` entries, 20,000 characters per value, 100,000 characters in total. An entry over a limit is skipped and a system warning says so.
+Limits: at most 50 `AddData` entries, 20,000 characters per value, 200,000 characters in total. An entry over a limit is skipped and a system warning says so.
 
 ### Testing an arbo script
 
