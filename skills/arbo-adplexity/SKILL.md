@@ -106,7 +106,7 @@ Differences from AdPlexity:
 
 Fields of a scraped ad: `adId` (Facebook ad library id), `title`, `body`, `caption`, `imageText`, `language`, `vertical`, `startDate`, `daysRunning`, `copies`, `savedDate`, `facebookPageId`, `facebookPageName`, `landingPageUrl`, `domain`, `feedType`, `imageUrl` (only with `includeImageUrls: true`, our stored copy), `usedForTitles`.
 
-`feedType` is the search feed CK found on the ad's landing domain by opening it in a browser (rechecked every week): `Google` (Google AFS / RSOC related searches), `Yahoo`, `Bing`, or `Unknown` (the page opened but no known feed showed, often because the site hides it from visits that are not real ad clicks). It is empty when the domain is not tested yet. Use it to compare advertisers on the same feed as this division.
+`feedType` is the search feed of the ad's landing domain, found by CK opening it in a browser (rechecked every week) or set by a person when the check got it wrong: `Google` (Google AFS / RSOC related searches), `Yahoo`, `Bing`, or `Unknown` (the page opened but no known feed showed, often because the site hides it from visits that are not real ad clicks). It is empty when the domain is not tested yet. Use it to compare advertisers on the same feed as this division.
 
 ## Tools
 
