@@ -117,4 +117,4 @@ The preset's `description` is written as the comment on every adset the automati
 If the `memory_*` tools are available (**arbo-memory** skill):
 
 - **At the start**, call `memory_briefing`, with `scopeLinks` for the preset's country or vertical when it is scoped. Follow the active objectives. A kill or pause preset falls under `kill-policy`; a scale, activate or clone preset falls under `scaling`.
-- **After saving**, `memory_save` one journal line: what changed and why.
+- **After saving**, `memory_save` one `Record` (preset link in text, country/vertical links, what changed, why and the expected effect) when the preset is automated or acts on adsets; a `Journal` line for anything smaller.

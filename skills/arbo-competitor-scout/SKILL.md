@@ -24,7 +24,7 @@ You pull competitors' ads from the Meta Ad Library, keep them in a local databas
 
 ## Shared memory
 
-If the `memory_*` tools are available (see the **arbo-memory** skill): at the start call `memory_briefing` with your agent name and `scopeLinks` for the verticals/countries you will touch, follow active objectives (new titles fall under `new-titles`), and read the journal so you don't repeat another agent's titles. At the end, after a submit, write one `Journal` entry (count, verticals, countries, reference or tag); for a generation launch also a review `Task` about 3 days out, linked to the tag.
+If the `memory_*` tools are available (see the **arbo-memory** skill): at the start call `memory_briefing` with your agent name and `scopeLinks` for the verticals/countries you will touch, follow active objectives (new titles fall under `new-titles`), and read the journal so you don't repeat another agent's titles. At the end, after a submit for generation, write one `Record` (count, verticals, countries, tag, sources, what you expect after about 3 days); as recommendations only, a `Journal` line. A review `Task` only if you are a routine that will judge the batch yourself. Before a new batch, search the records of earlier competitor batches and judge the ones past their test window (add the `outcome`).
 
 **Verticals and themes.** These are the same thing: the topic a title, article and adset belongs to. They are split into two kinds only for legacy reasons.
 - A **vertical** is top level (`isTopLevel: true` in `get_verticals`), for example `Sale` or `Jobs`.

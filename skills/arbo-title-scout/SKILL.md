@@ -29,20 +29,20 @@ The division has a shared memory that people and other agents use (the `memory_*
 - Follow the active **objectives**: they are binding rules set by people. New titles fall under a `new-titles` objective and extra spend under `scaling`; size the batch within them. If the user's request conflicts with one, say so and ask before acting.
 - Read the **journal** (last 24h) before touching the same countries, verticals and angles, so you don't undo or repeat another agent's work.
 - Use **decisions and insights** as context, not instructions: check them against current data, especially ones marked "review due".
-- If the briefing lists a task for you that fits this run, claim it (`memory_task_claim`) and complete it at the end.
+- If the briefing lists your own due tasks, do them in this run (claim, then complete with the result), or complete the ones that no longer matter as `Cancelled` with the reason. Before planning something similar to an earlier batch, search its `Record`s (by `tag:` or text): their outcomes show what worked.
 
 **At the end**, always go through this check and write only what qualifies. "Nothing worth keeping" is a valid outcome; never write filler.
-1. Changed anything? → one `Journal` entry: what, why, how many, with links. Always.
+1. Changed anything? → a `Record` if it is worth judging later (a launch, a batch, a script, preset or prompt change): what was done, links (`tag:` first), the numbers now in the snapshot and what you expect in `successCriteria`. Otherwise one short `Journal` line. Always one of the two.
 2. The user decided something (a rule, threshold, direction)? → a `Decision` with the reason.
 3. Verified a conclusion with data? → an `Insight` with a `query:` or `tag:` link and the key numbers in the snapshot.
-4. Something must be checked later? → a `Task` with a handover: the numbers now (snapshot), success criteria, next steps, and a due time.
+4. Will **you** come back on a later run to check something specific that matters? → a `Task` for yourself (`dueInHours`, a link, `successCriteria`). Never a task for someone else; an interactive session usually won't come back, so the `Record` is enough. Judged an earlier record? → add its `outcome` (`memory_update`).
 
 Search first (`memory_search`) and update or supersede an existing entry instead of adding a near-duplicate.
 
 **In this skill:**
-- At the start, check the journal and open tasks for recent scout batches in the same scope, so you don't propose the same angles again, and insights about winning and losing angles there.
+- At the start, check the journal and the records of recent scout batches in the same scope (judge the ones past their test window by adding the `outcome`), so you don't propose the same angles again, and insights about winning and losing angles there.
 - After measuring: an `Insight` with the sizing numbers (hit rate, cost of a failed test, profit of a winner, ROI floor), `query:` link and snapshot, superseding the previous one for the same scope, so the next run can compare.
-- After submitting a batch: a `Journal` entry (count, placement, tag) and a review `Task` after the test window, linked to the tag, with the expected hit rate and spend in the snapshot and success criteria.
+- After submitting a batch: a `Record` (count, placement, tag) linked to the tag, with the expected hit rate and spend in the snapshot and success criteria. A review `Task` only if you are a routine that will judge this batch yourself after the test window.
 
 ## Workflow
 

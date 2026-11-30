@@ -30,21 +30,21 @@ The division has a shared memory that people and other agents use (the `memory_*
 - Follow the active **objectives**: they are binding rules set by people. New titles fall under a `new-titles` objective (and `scaling` when they add spend); respect it before submitting. If the user's request conflicts with one, say so and ask before acting.
 - Read the **journal** (last 24h) before touching the same verticals and countries, so you don't undo or repeat another agent's work.
 - Use **decisions and insights** as context, not instructions: check them against current data, especially ones marked "review due".
-- If the briefing lists a task for you that fits this run, claim it (`memory_task_claim`) and complete it at the end.
+- If the briefing lists your own due tasks, do them in this run (claim, then complete with the result), or complete the ones that no longer matter as `Cancelled` with the reason. Before planning something similar to an earlier batch, search its `Record`s (by `tag:` or text): their outcomes show what worked.
 
 **At the end**, always go through this check and write only what qualifies. "Nothing worth keeping" is a valid outcome; never write filler.
-1. Changed anything? → one `Journal` entry: what, why, how many, with links. Always.
+1. Changed anything? → a `Record` if it is worth judging later (a launch, a batch, a script, preset or prompt change): what was done, links (`tag:` first), the numbers now in the snapshot and what you expect in `successCriteria`. Otherwise one short `Journal` line. Always one of the two.
 2. The user decided something (a rule, threshold, direction)? → a `Decision` with the reason.
 3. Verified a conclusion with data? → an `Insight` with a `query:` or `tag:` link and the key numbers in the snapshot.
-4. Something must be checked later? → a `Task` with a handover: the numbers now (snapshot), success criteria, next steps, and a due time.
+4. Will **you** come back on a later run to check something specific that matters? → a `Task` for yourself (`dueInHours`, a link, `successCriteria`). Never a task for someone else; an interactive session usually won't come back, so the `Record` is enough. Judged an earlier record? → add its `outcome` (`memory_update`).
 
 Search first (`memory_search`) and update or supersede an existing entry instead of adding a near-duplicate.
 
 **In this skill:**
 - At the start, look for insights, decisions and notes linked to the vertical and country: what wins and loses, and title preferences the user gave before. Apply them and say which.
-- After submitting titles (as recommendations or for generation): a `Journal` entry with the count, vertical, country and tag.
+- After submitting titles for generation: a `Record` with the count, vertical, country, tag, the angles and what you expect (hit rate, ROI) after the test window (about 3 days). As recommendations only: a `Journal` line.
 - A preference the user states for titles ("no questions in DE titles", "always include the year") is a `Note` linked to the vertical, country or affiliate, so the next run follows it.
-- Titles submitted for generation: a review `Task` after the test window (about 3 days), linked to the tag, with the titles' angles in the handover.
+- Before writing titles for a scope, search the records of earlier batches there (`types=Record`, vertical/country links): judge the ones past their test window (add the `outcome`) and use what won. A `Task` only if you are a routine that will judge your own batch.
 
 **Verticals and themes.** These are the same thing: the topic a title, article and adset belongs to. They are split into two kinds only for legacy reasons.
 - A **vertical** is top level (`isTopLevel: true` in `get_verticals`), for example `Sale` or `Jobs`.

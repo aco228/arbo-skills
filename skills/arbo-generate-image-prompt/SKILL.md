@@ -269,21 +269,21 @@ The division has a shared memory that people and other agents use (the `memory_*
 - Follow the active **objectives**: they are binding rules set by people. Respect any objective about creatives or image prompts. If the user's request conflicts with one, say so and ask before acting.
 - Read the **journal** (last 24h) before touching the same prompts, so you don't undo or repeat another agent's work.
 - Use **decisions and insights** as context, not instructions: check them against current data, especially ones marked "review due".
-- If the briefing lists a task for you that fits this run, claim it (`memory_task_claim`) and complete it at the end.
+- If the briefing lists your own due tasks, do them in this run (claim, then complete with the result), or complete the ones that no longer matter as `Cancelled` with the reason. Before planning something similar to an earlier batch, search its `Record`s (by `tag:` or text): their outcomes show what worked.
 
 **At the end**, always go through this check and write only what qualifies. "Nothing worth keeping" is a valid outcome; never write filler.
-1. Changed anything? → one `Journal` entry: what, why, how many, with links. Always.
+1. Changed anything? → a `Record` if it is worth judging later (a launch, a batch, a script, preset or prompt change): what was done, links (`tag:` first), the numbers now in the snapshot and what you expect in `successCriteria`. Otherwise one short `Journal` line. Always one of the two.
 2. The user decided something (a rule, threshold, direction)? → a `Decision` with the reason.
 3. Verified a conclusion with data? → an `Insight` with a `query:` or `tag:` link and the key numbers in the snapshot.
-4. Something must be checked later? → a `Task` with a handover: the numbers now (snapshot), success criteria, next steps, and a due time.
+4. Will **you** come back on a later run to check something specific that matters? → a `Task` for yourself (`dueInHours`, a link, `successCriteria`). Never a task for someone else; an interactive session usually won't come back, so the `Record` is enough. Judged an earlier record? → add its `outcome` (`memory_update`).
 
 Search first (`memory_search`) and update or supersede an existing entry instead of adding a near-duplicate.
 
 **In this skill:**
 - At the start, look for insights and notes linked to `prompt:` names or creatives (what performed, brand or style rules the user gave before) and use them in the design.
-- After saving a prompt: a `Journal` entry with the `prompt:` link and what changed and why.
+- After saving a prompt that goes live (new, reworked or enabled): a `Record` with the `prompt:` link, what changed and why, the comparison baseline (CTR, ROI of the default and of the same vertical) in the snapshot and what you expect. A small edit to a disabled prompt: a `Journal` line.
 - A style direction or rule the user chooses ("no people in images for health", "always flat illustrations for finance") is a `Decision` or `Note` linked to the prompt or feed.
-- A new or reworked prompt that goes live: a `Task` to review its performance after about 7 days (`dueInHours` ~168): CTR, ROI and profit grouped by `ImagePromptName` against the default, with the comparison baseline in the snapshot.
+- Judging prompts: after about 7 days, compare CTR, ROI and profit grouped by `ImagePromptName` against the baseline in the record, and add the `outcome` to the record. Do this at the start of the next prompt session for the open prompt records. A `Task` only if you are a routine that will do this review yourself; one task per batch of prompts, not per prompt.
 
 ## Workflow
 

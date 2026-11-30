@@ -112,19 +112,19 @@ The division has a shared memory that people and other agents use (the `memory_*
 - Follow the active **objectives**: they are binding rules set by people. Budget increases, activations, clones and replicates fall under a `scaling` objective; kills and pauses under `kill-policy`. Quote the objective you apply in the plan. If the user's request conflicts with one, say so and ask before acting.
 - Read the **journal** (last 24h) before touching the same adsets, so you don't undo or repeat another agent's work.
 - Use **decisions and insights** as context, not instructions: check them against current data, especially ones marked "review due".
-- If the briefing lists a task for you that fits this run, claim it (`memory_task_claim`) and complete it at the end.
+- If the briefing lists your own due tasks, do them in this run (claim, then complete with the result), or complete the ones that no longer matter as `Cancelled` with the reason. Before planning something similar to an earlier batch, search its `Record`s (by `tag:` or text): their outcomes show what worked.
 
 **At the end**, always go through this check and write only what qualifies. "Nothing worth keeping" is a valid outcome; never write filler.
-1. Changed anything? → one `Journal` entry: what, why, how many, with links. Always.
+1. Changed anything? → a `Record` if it is worth judging later (a launch, a batch, a script, preset or prompt change): what was done, links (`tag:` first), the numbers now in the snapshot and what you expect in `successCriteria`. Otherwise one short `Journal` line. Always one of the two.
 2. The user decided something (a rule, threshold, direction)? → a `Decision` with the reason.
 3. Verified a conclusion with data? → an `Insight` with a `query:` or `tag:` link and the key numbers in the snapshot.
-4. Something must be checked later? → a `Task` with a handover: the numbers now (snapshot), success criteria, next steps, and a due time.
+4. Will **you** come back on a later run to check something specific that matters? → a `Task` for yourself (`dueInHours`, a link, `successCriteria`). Never a task for someone else; an interactive session usually won't come back, so the `Record` is enough. Judged an earlier record? → add its `outcome` (`memory_update`).
 
 Search first (`memory_search`) and update or supersede an existing entry instead of adding a near-duplicate.
 
 **In this skill:**
-- After every submit: a `Journal` entry with the tag, the action type, the number of adsets and the total daily budget change (e.g. "Cut budget 30% on 12 DE health adsets with 3-day ROI < -40%, tag s:aiCut, -$84/day").
-- Every batch that adds spend (budget increases, activations, clones, cap clones, replicates): a review `Task` due the next morning (`dueInHours` ~18), linked to the tag, with a snapshot of the source numbers (adset count, total daily budget before and after, source ROI and spend), success criteria (e.g. "4 of 6 clones with ROI > 20% after 24h") and next steps (what to kill or keep).
+- After a submit that only cuts or stops (kills, pauses, budget or cap cuts): a `Journal` entry with the tag, the action type, the number of adsets and the total daily budget change (e.g. "Cut budget 30% on 12 DE health adsets with 3-day ROI < -40%, tag s:aiCut, -$84/day").
+- Every batch that adds spend (budget increases, activations, clones, cap clones, replicates): a `Record` linked to the tag, with a snapshot of the source numbers (adset count, total daily budget before and after, source ROI and spend), success criteria (e.g. "4 of 6 clones with ROI > 20% after 24h") and next steps (what to kill or keep). Add a review `Task` for yourself only if you are a routine that will judge this batch on a later run; one task per batch, not per adset.
 - A rule the user states for future batches ("never pause on weekends", "max $30 per replicate") is a `Decision` (or, if it should bind every agent, ask whether they want it as an objective).
 
 ## Workflow
