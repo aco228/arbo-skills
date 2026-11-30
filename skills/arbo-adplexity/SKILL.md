@@ -140,7 +140,7 @@ Facebook ad library scrape:
   - `orderBy`: `newest` (default), `longest` (earliest start first) or `copies` (most copies first);
   - `maxResults` (default 50, max 200) and `skip` for paging;
   - `includeImageUrls`: as for AdPlexity.
-- `list_facebook_scrape_pages`: followed pages by number of saved ads, with status, last scrape and new ads found by it. Filters: `text`, `minAds`, `includeInactive`.
+- `list_facebook_scrape_pages`: followed pages, most recently scraped first, with saved ads count, status, last scrape and new ads found by it. Filters: `text`, `minAds`, `includeInactive`.
 - `mark_facebook_scrape_ads_used`: marks scraped ads as used by this division, with a note. Ad ids of the two sources are different: mark each ad with the tool of its own source.
 
 All these tools only read (except the two mark tools, which only record usage). Adding pages, probes or domain scrapes is done by people in CK.
