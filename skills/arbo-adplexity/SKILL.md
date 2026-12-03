@@ -104,7 +104,7 @@ Differences from AdPlexity:
 - `startDate` / `daysRunning` come from Facebook (when the ad started), `copies` is how many copies of the same ad Facebook groups together (many copies = the advertiser is scaling it).
 - `landingPageUrl` and `domain` are the ad's own link.
 
-Fields of a scraped ad: `adId` (Facebook ad library id), `title`, `body`, `caption`, `imageText`, `language`, `vertical`, `startDate`, `daysRunning`, `copies`, `savedDate`, `facebookPageId`, `facebookPageName`, `landingPageUrl`, `domain`, `feedType`, `imageUrl` (only with `includeImageUrls: true`, our stored copy), `usedForTitles`.
+Fields of a scraped ad: `adId` (Facebook ad library id), `title`, `body`, `caption`, `imageText`, `language`, `vertical`, `startDate`, `daysRunning`, `copies`, `savedDate`, `lastSeenDate` (last scrape that saw the ad running; an ad not seen for a while has likely stopped), `facebookPageId`, `facebookPageName`, `landingPageUrl`, `domain`, `feedType`, `imageUrl` (only with `includeImageUrls: true`, our stored copy), `usedForTitles`.
 
 `feedType` is the search feed of the ad's landing domain, found by CK opening it in a browser (rechecked every week) or set by a person when the check got it wrong: `Google` (Google AFS / RSOC related searches), `Yahoo`, `Bing`, or `Unknown` (the page opened but no known feed showed, often because the site hides it from visits that are not real ad clicks). It is empty when the domain is not tested yet. Use it to compare advertisers on the same feed as this division.
 
@@ -136,6 +136,7 @@ Facebook ad library scrape:
   - `feedTypes`: any of `Google`, `Yahoo`, `Bing`, `Unknown` (feed of the landing domain; ads of untested domains never match);
   - `minDaysRunning`: only ads running at least N days (from their start date);
   - `savedInLastDays`: only recently saved ads;
+  - `seenInLastDays`: only ads our scrape saw running in the last N days;
   - `unusedOnly`: skip ads this division already used;
   - `orderBy`: `newest` (default), `longest` (earliest start first) or `copies` (most copies first);
   - `maxResults` (default 50, max 200) and `skip` for paging;
