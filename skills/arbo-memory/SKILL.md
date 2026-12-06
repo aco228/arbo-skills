@@ -22,7 +22,7 @@ This skill is self-contained and needs only the CK MCP tools. The MCP connection
 | `Task` | An agent, **for itself** | A specific check **you** will do on a later run: when, what to look at, how to judge it. Never for someone else. | Until done; at most 10 open per agent |
 | `Question` | Agents ask (`memory_ask_question`), **people answer** (in CK, Agents > Memory) | A critical question to the user, with what the agent does until it gets an answer. See step 6. | Open up to 7 days by default (max 14), then expires; closed ones archived after 30 days |
 
-Every entry has a title, a one- or two-sentence summary (what lists and the briefing show), an optional body, optional `links` saying what it is about (`kind:value`: `vertical`, `country`, `affiliate`, `feed`, `account`, `tag`, `script`, `query`, `adset`, `offer`, `prompt`, `memory`), an author, a version and a history. Entries set by people can only be changed by people.
+Every entry has a title, a one- or two-sentence summary (what lists and the briefing show), an optional body, optional `links` saying what it is about (`kind:value`: `vertical`, `country`, `affiliate`, `feed`, `account`, `tag`, `script`, `query`, `adset`, `offer`, `prompt`, `memory`, `routine` (the agent name of a routine)), an author, a version and a history. Entries set by people can only be changed by people.
 
 ## Workflow
 
@@ -33,6 +33,7 @@ Before planning or changing anything (adsets, scripts, titles, prompts), call `m
 - **Tasks for you**: your own tasks that are due now (plus old unassigned ones). Do them in this run, or cancel the ones that no longer matter. Overdue ones are marked.
 - **Your questions to the user**: your open questions, and the ones closed in the last 14 days with the user's answer (or dismissed / expired / withdrawn). Act on answers first: they are the user's decisions. A lasting rule in an answer → record it as a `Decision` (quote the answer); only the user can turn it into an objective.
 - **Open questions of other agents**: so you don't ask the same thing again.
+- **About you** (only when there is something): entries linked to `routine:<your agentName>`, whatever the scope. These are mostly people's replies to your Slack reports (`send_slack_message` with your `agentName`) and what the Slack assistant did about them: instructions (Decisions, the person's words quoted), feedback (Notes) and changes it made (Journal). Treat an instruction there like a person's request: follow it unless an objective or current data says otherwise, and say in your report that you did. Don't undo changes listed there.
 - **Journal and records**: what agents did in the last 24 hours. Check it before acting on the same adsets, scripts or titles, so you don't undo or repeat someone else's work.
 - **Recent knowledge**: decisions and insights. Use them as context; entries marked "review due, may be stale" need checking before you rely on them.
 
@@ -60,7 +61,7 @@ At the end of every run, go through this check (every arbo skill has the same on
 Rules for every write:
 - **Search first** (`memory_search` by text, type, links or topic). If an entry on the same thing exists, update it (`memory_update`) or replace it (`memory_save` with `supersedesId`) instead of adding another one. The server refuses an active entry of the same type with the same title.
 - **Summary first.** Most readers only see the title and summary: make them complete on their own. Details go in the body.
-- **Links**: add what the entry is about. They decide which agents see it in their scoped briefing.
+- **Links**: add what the entry is about. They decide which agents see it in their scoped briefing. `routine:<agent name>` puts the entry in that routine's own briefing section, whatever its scope.
 - **Always pass the same `agentName`** (e.g. `claude-web`, `hermes`, `n8n-daily-review`). It is recorded as the author.
 - Don't store what a stats query can answer today (totals, current ROI). Store conclusions, decisions, reasons, and point-in-time numbers needed for a later comparison.
 - Nothing secret: no passwords, tokens, keys or personal data.
