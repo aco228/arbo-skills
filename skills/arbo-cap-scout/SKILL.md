@@ -22,6 +22,7 @@ Tools used: `run_stat_query` (plus `save_agentic_query` only to restore a missin
 - **RPC** here = revenue per **conversion**, in cents (`PricePerConversion`). The cost cap is also per conversion, so this is the number the cap is compared with. It is not revenue per click.
 - **Cap** is in **cents** (45 = 0.45 USD, allowed 2 to 350). **Budget** is in **USD** (1.5 to 70 for a clone).
 - **Source** = the uncapped adset being cloned. **Clone** = the new cost cap adset. The clone goes into the same ad account as the source.
+- A Facebook **ROAS adset** (from a ROAS affiliate domain) also has no cap and can be a source. Its cap clone becomes a standard cost cap adset.
 - Stats days are **UTC**. Today is partial. `LocalHour` says how far the country's own day is.
 
 ## The clone rules (from the user; apply them always)
