@@ -148,7 +148,7 @@ When the CK MCP tools are available, dry-run the script first (step 7) and base 
 After the code, give a few bullets:
 - Which adsets end up in which group, and which are shown or hidden.
 - The units of every threshold you chose.
-- Anything that behaves differently from what the user might expect. Examples: `CreateCostCap()` **clones** the adset instead of converting it; `MaximumBudget` in a percentage change **lowers** adsets that are already above it; `LastCloneUtcHours` is in days.
+- Anything that behaves differently from what the user might expect. Examples: `CreateCostCap()` **clones** the adset instead of converting it; `MaximumBudget` in a percentage change **lowers** adsets that are already above it.
 
 End with how to run it: paste it into **Stats → Scripts**, click **Run** (or **Run and close**), review the created groups, then open the save screen and click **Execute**. Running the script alone changes nothing. If you saved it with the MCP tools (step 5), say so instead: it is in the **Stats → Scripts** list under its name, ready to open and run.
 
@@ -300,7 +300,7 @@ MedianRoiByVertical = Adsets.Select(x => x.Entry)
 #endregion
 
 if (ad.CostCap.Value > 0 || ad.OfferCountWithCap > 0 || !ad.IsActiveToday) return Ignore();
-if (ad.LastCloneCapUtcHours < 2) return Ignore();                            // in days: cap-cloned in the last 2 days
+if (ad.LastCloneCapUtcHours < 48) return Ignore();                           // cap-cloned in the last 48 hours
 if (!MedianRoiByVertical.TryGetValue(ad.Vertical.Name, out var median)) return Ignore();
 if (ad.RoiNumberOfDays >= 3 && ad.Conversions.Overall >= 10 && ad.ROI.Overall > Math.Max(30, median + 20))
     return CloneAsCap(CapCloneBudgetCents).WithComment($"ROI {ad.ROI.Overall:0}% vs vertical median {median:0}%, {ad.RoiNumberOfDays} positive days");

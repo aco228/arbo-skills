@@ -99,7 +99,7 @@ var rows = pool.Select(x => {
   double signalRpc = todayOk ? rpcToday : rpcY;
   double rpcBasis = c3 >= 2 * minConv && rpc3 > 0 ? Math.Min(rpc3, signalRpc > 0 ? signalRpc : rpc3) : signalRpc;
   int cap = (int)Math.Max(2, Math.Min(350, Math.Round(Math.Max(rpcBasis - capMarginCents, rpcBasis * minCapRatio))));
-  var lastCap = x.LastCloneCapUtcHours > 1e6 ? (double?)null : Math.Round(x.LastCloneCapUtcHours, 2);
+  var lastCap = x.LastCloneCapUtcHours > 1e6 ? (double?)null : Math.Round(x.LastCloneCapUtcHours / 24, 2);
   var blocks = new List<string>();
   if (lastCap != null && lastCap < cloneCooldownDays) blocks.Add(x.OfferCountWithCapAccount == 0 ? $"cap clone started {lastCap}d ago, no cap adset of the offer visible in the account (pending, rejected or never delivered)" : $"cap clone {lastCap}d ago");
   if (x.OfferCountWithCapAccount > maxCapAccount) blocks.Add($"offer already has {x.OfferCountWithCapAccount} cap adset(s) in this account");

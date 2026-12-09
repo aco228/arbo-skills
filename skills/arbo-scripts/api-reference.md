@@ -234,7 +234,7 @@ Running the script only creates **groups**, one per action type and configuratio
 | `GetLastBudgetChangeInHours()` / `GetLastBudgetChangeInDays()` | `double?`, null if never. |
 | `GetLastTagInHours(string tagName)` | Hours since a change with that tag was last applied, `double.MaxValue` if never (tags older than 20 days are dropped). Per-adset cooldown for this script: `if (ad.GetLastTagInHours(TagName) < 6) return Ignore();`. Pass another script's tag to see what it did. |
 | `GetLastChangeInHours(ChangeModelType type, double? default = null)` / `GetLastChangeInDays(...)` | Generic versions. Return `default` when the change never happened (null if omitted). For cooldown checks pass `double.MaxValue`, never 0: with 0 every never-changed adset looks "just changed". |
-| `LastCloneUtcHours`, `LastTransferUtcHours`, `LastCloneCapUtcHours` | **In days** despite the name. `double.MaxValue` if never. |
+| `LastCloneUtcHours`, `LastTransferUtcHours`, `LastCloneCapUtcHours` | Hours since the last clone, transfer or cap clone of this adset. `double.MaxValue` if never. |
 | `LastRevenueChangeUtcHours` | Hours since revenue last changed within the **newest loaded day**. `double.MaxValue` when revenue has not changed yet that day: it resets with every new day, even for adsets that had revenue yesterday. |
 
 ### Trend

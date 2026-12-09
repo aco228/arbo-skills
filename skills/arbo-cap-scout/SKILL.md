@@ -27,7 +27,7 @@ Tools used: `run_stat_query` (plus `save_agentic_query` only to restore a missin
 
 ## The clone rules (from the user; apply them always)
 
-1. **Last cap clone.** `LastCloneCapUtcHours` is the number of **days** (despite the name) since a cap clone of this adset was last started. It is set even when the clone never finished (Facebook rejected it, it is still pending, or it never delivered). Don't clone an adset whose last cap clone is younger than the cooldown (default 7 days). If it is recent and no cap adset of the offer is visible, **the earlier clone is pending or failed**: report it, don't clone again.
+1. **Last cap clone.** `LastCloneCapUtcHours` is the number of hours since a cap clone of this adset was last started. It is set even when the clone never finished (Facebook rejected it, it is still pending, or it never delivered). Don't clone an adset whose last cap clone is younger than the cooldown (default 7 days). If it is recent and no cap adset of the offer is visible, **the earlier clone is pending or failed**: report it, don't clone again.
 2. **One cap per offer per account.** If the offer already has a cap adset in the **same ad account** (`OfferCountWithCapAccount` ≥ 1), don't make another one.
 3. **At most 3 per offer.** If the offer already has **more than 3** cap adsets in the country across all accounts (`OfferCountWithCap` > 3), skip it.
 4. **Cap = RPC − 5 cents** by default, with a floor from the study (see below) so the cap isn't set where clones don't deliver.
@@ -167,7 +167,7 @@ When the user asks, run a small query over clones tagged `a:capScout` (tags are 
 - **Cap in cents, budget in USD.** 0.38 USD = 38 cents. Show both in the plan.
 - **RPC is per conversion**, not per click. Revenue per click (`RevenuePerVisit`) is much lower and would give caps that never deliver.
 - **A cap far below RPC is not "safe".** It usually never spends. Clones from mass-cloning days show this: caps at half the RPC, killed after spending 1$.
-- **`LastCloneCapUtcHours` is in days**, and `double.MaxValue` when never cloned (the query shows null).
+- **`LastCloneCapUtcHours` is in hours** (the query divides it by 24 for `lastCapCloneDays`), and `double.MaxValue` when never cloned (the query shows null).
 - **A recent clone with nothing visible** is pending, rejected or silent. Never clone the same adset again in that state.
 - **Offer counts include killed caps** from the last 6 days, and clones that never had a stats row are invisible everywhere. If the user says they just cloned something, believe them over the stats.
 - **A source must be delivering today.** `Status == Active` is CK's status and doesn't prove the adset is running (the provider can stop delivery, and the loaded list also holds adsets that stopped days ago). The scan query keeps only `IsActiveToday` sources with an article; never clone a source on yesterday's numbers alone if it has no activity today.
