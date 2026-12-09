@@ -206,7 +206,7 @@ A comparator with an empty condition (or `"0"` on non-D comparators) doesn't fil
 - An adset whose budget wouldn't change is skipped, and so is a new budget ≤ 150.
 
 **KillAndReplicate** — kills the adsets and asks for new ads of the same offer in the same account (one request per offer).
-- Values: none.
+- Values: `InitialBudget` (cents, default 200; values ≤ 150 use the default budget).
 
 ### Budget
 
