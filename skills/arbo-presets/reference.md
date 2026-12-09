@@ -67,6 +67,8 @@ Each comparison has three parts, written together with no spaces: `[source]opera
 
 For example, `"y<0"` means "yesterday's value is below 0".
 
+**Oldest adset of the offer: `old`.** Any comparator can start with `old`, before the source prefix: `old>24`, `old.o>1`, `old.a>5`, `old.y<0`. When a condition contains `old` anywhere, the whole comparator keeps only the oldest adset of each offer (highest days started among the offer's loaded adsets, all countries, accounts and traffic providers, killed and terminated ones left out), and then checks the condition on it as usual. Every other adset of the offer fails that comparator. The oldest is picked from everything loaded, before any filter, so if the oldest adset is filtered out by something else (status, provider, ...), the offer shows nothing. Main use: `AdsetLastCloneInHours: "old>24"` finds offers whose original adset was not cloned in the last 24 hours, without also picking up the clones (which were never cloned themselves and would pass `">24"`).
+
 **Value.** Usually a number with `.` as the decimal point. A `*` before the number floors both sides first: `">=*3"`. Instead of a number you can compare against:
 
 - the same metric on another day, on **D** comparators: `y` (yesterday), `a` (average), `o` (overall). For example, `"<y"` means "today below yesterday".
@@ -145,9 +147,9 @@ A comparator with an empty condition (or `"0"` on non-D comparators) doesn't fil
 | `BudgetDecreaseComparator` | Hours since the last budget decrease |
 | `BudgetCapIncreaseComparator` | Hours since the last cost cap increase |
 | `BudgetCapDecreaseComparator` | Hours since the last cost cap decrease |
-| `AdsetLastCloneInHours` | **Days** (despite the name) since the adset was last cloned |
-| `AdsetLastCloneWithCapInHours` | **Days** (despite the name) since the adset was last cloned with a cap |
-| `AdsetLastTransferInHours` | **Days** (despite the name) since the adset was last transferred to another account |
+| `AdsetLastCloneInHours` | Hours since the adset was last cloned |
+| `AdsetLastCloneWithCapInHours` | Hours since the adset was last cloned with a cap |
+| `AdsetLastTransferInHours` | Hours since the adset was last transferred to another account |
 | `AdsetLastRevenueChangeHours` | Hours since its revenue last changed |
 
 **Offer counts**
@@ -159,18 +161,7 @@ A comparator with an empty condition (or `"0"` on non-D comparators) doesn't fil
 | `NumberOfPerCostCapComparator` | Adsets of the offer that have a cost cap |
 | `NumberOfPerAccCostCapComparator` | Adsets with a cost cap of the offer in this account |
 
-**Offer totals.** These only apply when the stats are grouped by offer. Skip them otherwise.
-
-| Comparator | Compares |
-|---|---|
-| `OfferCombinedAdsetsCount` | Number of the offer's adsets |
-| `OfferCombinedPositiveRatio` | Share of the offer's adsets that are positive |
-| `OfferCombinedProfit` | The offer's total profit |
-| `OfferCombinedAvgProfit` | The offer's average profit |
-| `OfferCombinedROI` | The offer's ROI |
-| `OfferCombinedRPC` | The offer's revenue per conversion |
-
-**"Since" comparators.** For the budget/cap change, clone, transfer and revenue-change comparators, "never" is a very large number. So `">24"` also keeps adsets where it never happened. Use `"<24"` to mean "happened in the last 24h" (or `"<1"` for the three day-based clone/transfer ones).
+**"Since" comparators.** For the budget/cap change, clone, transfer and revenue-change comparators, "never" is a very large number. So `">24"` also keeps adsets where it never happened. Use `"<24"` to mean "happened in the last 24h".
 
 ## Actions
 
