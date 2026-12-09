@@ -144,7 +144,7 @@ Facebook ad library scrape:
 - `list_facebook_scrape_pages`: followed pages, most recently scraped first, with saved ads count, status, last scrape and new ads found by it. Filters: `text`, `minAds`, `includeInactive`.
 - `mark_facebook_scrape_ads_used`: marks scraped ads as used by this division, with a note. Ad ids of the two sources are different: mark each ad with the tool of its own source.
 
-All these tools only read (except the two mark tools, which only record usage). Adding pages, probes or domain scrapes is done by people in CK.
+All these tools only read (except the two mark tools, which only record usage). Adding pages, probes or one-off domain scrapes is done by people in CK. The scrape picks on its own which followed pages and landing domains to search next, favouring the ones that brought the most new ads recently.
 
 Pull in pages of 50 to 100 and summarise; never dump hundreds of ads into the chat.
 
