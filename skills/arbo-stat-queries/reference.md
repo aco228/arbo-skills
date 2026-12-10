@@ -200,8 +200,11 @@ Killed adsets in the list count as siblings too, so `AreOfferAdsetsPositives` is
 |---|---|---|
 | `Snapshots` | `IReadOnlyList<StatSnapshot>` | The newest loaded day's stats at each moment they changed, **newest first**, up to 300. `[0]` is the latest state. Values are **cumulative for the day** (like `Profit.Value`), so the change between two snapshots is the difference of their values. A snapshot is added only when revenue, spend, clicks or conversions change. Tracked since 2026-09-29; empty for adsets without stats changes that day. |
 | `SnapshotsByDay` | `IReadOnlyDictionary<string, List<StatSnapshot>>` | Snapshots of **every loaded day**, keyed like `History` (`"yyyy-MM-dd"`), each newest first and cumulative for its day. Compare the same hour across days, e.g. `ad.SnapshotsByDay.TryGetValue(key, out var list)`. Days before 2026-09-29 have no entry. |
+| `PredictedProfit` | `double?` | **Experimental.** Profit the ML model predicts for the **end of today** (UTC day), in dollars, made at the newest snapshot during the stats update (so up to about an hour old). `null` when there is no prediction: no trained model for the division, the newest loaded day is not today, or the newest snapshot has none. Always check for `null`. For adsets spending $50+ a day it tends to come out too low. |
+| `PredictedProfitError` | `double?` | Usual miss (±) of `PredictedProfit` for one adset at that hour, in dollars; `null` with it. |
+| `PredictedProfitUtc` | `DateTime?` | When `PredictedProfit` was made (UTC); `null` with it. |
 
-`StatSnapshot` members (same type as `ChangeModel.Stats`): `TimeUtc` (`DateTime`, UTC), `HoursAgo` (hours since the snapshot), `Minute` (minutes since UTC midnight of the stats day), `Revenue`, `Spend`, `Profit` (dollars), `ROI` (percent, 0 without spend), `RevenueCents`, `SpendCents` (cents), `Clicks`, `Conversions`.
+`StatSnapshot` members (same type as `ChangeModel.Stats`): `TimeUtc` (`DateTime`, UTC), `HoursAgo` (hours since the snapshot), `Minute` (minutes since UTC midnight of the stats day), `Revenue`, `Spend`, `Profit` (dollars), `ROI` (percent, 0 without spend), `RevenueCents`, `SpendCents` (cents), `Clicks`, `Conversions`, `PredictedProfit`, `PredictedProfitError` (`double?`, experimental: the end-of-day profit predicted when that snapshot was taken and its usual miss; `null` before 2026-12-11 and when there was no prediction).
 
 ```csharp
 // Profit made in roughly the last 2 hours (snapshot closest to 2h ago, or the oldest one)
