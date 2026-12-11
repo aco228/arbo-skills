@@ -9,6 +9,20 @@ The division has one shared memory. People and every agent (chat clients, Hermes
 
 This skill is self-contained and needs only the CK MCP tools. The MCP connection determines the division; memory never crosses divisions. The tool prefix differs per person, so refer to tools by their function name.
 
+## How it is organized: shared, yours, your state
+
+Everything belongs to one division. Inside it there are three layers, and every write goes to exactly one of them:
+
+| Layer | What goes there | Who reads | Who writes | Tools |
+|---|---|---|---|---|
+| **Shared** | What others should know: objectives, decisions, insights, notes, journal, records, questions | Everyone | Anyone (objectives only people) | `memory_save`, `memory_search`, ... |
+| **Yours** (owned by your `agentName`) | Your own working knowledge: lessons (your playbook), notes and insights saved with `ownOnly`, your tasks | Everyone can see them; your briefing shows them under "Your playbook" / "Your own notes" | Only you (people can archive) | `memory_save` with `ownOnly` or type `Lesson`, `memory_search` with `owner=me` |
+| **Your state** (databases owned by your `agentName`) | Working data between runs, one row per item: what you track, what you expect, when to check, where you are in a list | Everyone (read-only for others) | Only you (people can delete) | `memory_db_*`, see the arbo-agent-databases skill |
+
+**Your `agentName` is your identity.** Lessons, own notes, tasks and databases all belong to it. Use one fixed name for your workflow (e.g. `adset-routine`, `claude-code`, `hermes-scout`) in every call, every run. A different name is a different, empty owner: you would lose your playbook and your state.
+
+Rule of thumb: a conclusion someone else could use → shared. A rule you learned for your own work → a Lesson. Data you update every run → a database row. If you notice you rewrite the same entry every run, it belongs in a database.
+
 ## Entry types
 
 | Type | Who writes | What it is | Lifetime |
@@ -183,7 +197,7 @@ A lesson is one rule you learned from your own results. Keep them as separate it
 | `memory_update` | Change an entry: pass `expectedVersion` from `memory_get` and a `reason`. `reviewInDays` re-confirms, `archive=true` retires it, `outcome` + `verdict` add how a Record turned out. Not for objectives or journal entries. |
 | `memory_lesson_check` | Count one check of your own lesson: `held` true/false and the `evidence`. |
 | `memory_review_proposal` | Record the user's approve/reject of a proposal, given in this conversation, quoting their words. |
-| `memory_db_*` | Your own databases for state between runs: see the arbo-agent-databases skill. |
+| `memory_db_*` | Your own databases for state between runs (create, list with filters and sorting, SQL, reshape columns): see the arbo-agent-databases skill. |
 | `memory_task_claim` / `memory_task_complete` | Take and close your task, with the same `agentName`. |
 | `memory_ask_question` | Ask the user a critical question (step 6): `question`, `whyCritical`, `defaultAction`, optional `context`, `options` (`A\|B`), `links`, `topic`, `expiresInDays` (1-14, default 7), `supersedesId`. |
 | `memory_withdraw_question` | Withdraw your own open question, with the reason. |
