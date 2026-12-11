@@ -1,13 +1,13 @@
 ---
 name: arbo-adplexity
-description: Use AdPlexity ads as inspiration for new titles. AdPlexity is an ad intelligence service; CK pulls from it, every day (and when someone captures searches in the browser), Facebook image ads of other advertisers that send traffic to arbitrage (search feed / RSOC) networks such as Tonic, System1, Sedo or Predicto, so they are competitors running the same business. Also covers CK's own Facebook ad library scrape: image ads of competitor Facebook pages we follow. Explains what the data is and its filters, then finds the angles those advertisers keep running, checks them against this division and writes new titles (get_adplexity_overview, search_adplexity_ads, list_adplexity_pages, mark_adplexity_ads_used, get_facebook_scrape_overview, search_facebook_scrape_ads, list_facebook_scrape_pages, mark_facebook_scrape_ads_used). Use when the user mentions AdPlexity, the Facebook ad library scrape or followed competitor pages, asks what arbitrage competitors or RSOC advertisers are running, wants title ideas or inspiration from AdPlexity or from other arbitrage advertisers, or asks which Facebook pages or sites are scaling arbitrage traffic.
+description: Use AdPlexity ads as inspiration for new titles. AdPlexity is an ad intelligence service; CK pulls from it, every day (and when someone captures searches in the browser), Facebook image ads of other advertisers that send traffic to arbitrage (search feed / RSOC) networks such as Tonic, System1, Sedo or Predicto, so they are competitors running the same business. Also covers CK's own Facebook ad library scrape: image ads of competitor Facebook pages we follow. Explains what the data is and its filters, then finds the angles those advertisers keep running, checks them against this division and writes new titles (get_adplexity_overview, search_adplexity_ads, list_adplexity_pages, mark_adplexity_ads_used, inspire_titles_from_adplexity_ads, get_facebook_scrape_overview, search_facebook_scrape_ads, list_facebook_scrape_pages, mark_facebook_scrape_ads_used, inspire_titles_from_facebook_scrape_ads, find_similar_titles). Also groups scraped ads by angle, checks whether this division already ran an ad's angle lately, and schedules Imagine titles from chosen ads. Use when the user mentions AdPlexity, the Facebook ad library scrape or followed competitor pages, asks what arbitrage competitors or RSOC advertisers are running, wants title ideas or inspiration from AdPlexity or from other arbitrage advertisers, or asks which Facebook pages or sites are scaling arbitrage traffic.
 ---
 
 # AdPlexity title inspiration
 
 You read the competitor ads that CK has saved (from AdPlexity and from CK's own Facebook ad library scrape), find the angles other arbitrage advertisers keep paying for, and turn them into new titles for this division.
 
-**Needs:** the CK MCP tools. Nothing else: the tools read data CK has already saved, so they never call AdPlexity or Facebook and cost no AdPlexity credits.
+**Needs:** the CK MCP tools. Nothing else: the tools read data CK has already saved, so they never call AdPlexity or Facebook and cost no AdPlexity credits. The "tested" check (`checkTested`, `find_similar_titles`) makes a tiny embedding call.
 
 ## What AdPlexity is
 
@@ -120,10 +120,12 @@ Fields of a scraped ad: `adId` (Facebook ad library id), `title`, `body`, `capti
   - `facebookPageId`: one page's ads;
   - `minDaysRunning`: only ads that ran at least N days;
   - `firstSeenInLastDays`: only recent ads;
-  - `unusedOnly`: skip ads this division already used;
+  - `unusedOnly`: **default `true`**, leaves out ads this division already used; `false` returns them too, flagged `usedForTitles`;
   - `orderBy`: `newest` (default) or `longest`;
   - `maxResults` (default 50, max 200) and `skip` for paging;
-  - `includeImageUrls`: `true` adds `imageUrl` to every ad. Off by default to keep results small; turn it on only when the images will be looked at (for example as references for an image prompt).
+  - `includeImageUrls`: `true` adds `imageUrl` to every ad. Off by default to keep results small; turn it on only when the images will be looked at (for example as references for an image prompt);
+  - `checkTested`, `testedDays`, `testedMinSimilarity`, `testedMaxMatches`: see "Was the angle tested?" below.
+- `inspire_titles_from_adplexity_ads`: schedules Imagine titles from chosen ads, see "Imagine route" below.
 - `list_adplexity_pages`: Facebook pages by number of saved ads, with the site they send to. Filters: `text` (page name or site), `minAds`.
 - `mark_adplexity_ads_used`: marks ads as used by this division, with a note (reference or tag).
 
@@ -135,18 +137,59 @@ Facebook ad library scrape:
   - `facebookPageId`: one page's ads; `domain`: one landing domain;
   - `feedTypes`: any of `Google`, `Yahoo`, `Bing`, `Unknown` (feed of the landing domain; ads of untested domains never match);
   - `minDaysRunning`: only ads running at least N days (from their start date);
-  - `savedInLastDays`: only recently saved ads;
+  - `startedInLastDays`: only ads that started running on Facebook in the last N days;
+  - `savedInLastDays`: only recently saved ads (`1` = saved in the last 24 hours, "yesterday's ads");
   - `seenInLastDays`: only ads our scrape saw running in the last N days;
-  - `unusedOnly`: skip ads this division already used;
-  - `orderBy`: `newest` (default), `longest` (earliest start first) or `copies` (most copies first);
-  - `maxResults` (default 50, max 200) and `skip` for paging;
-  - `includeImageUrls`: as for AdPlexity.
+  - `unusedOnly`: **default `true`**, leaves out ads this division already used (with `groupSimilar`, a group with any used ad is left out as a whole); `false` returns them too, flagged `usedForTitles`;
+  - `groupSimilar`: groups ads with a similar headline + body, same language only, and returns one ad per group with `groupAds` (ads in the group), `groupDomains`, `groupPages` and `groupAdIds` (the other ads of the group, newest first, at most 50). Levels: `sameAngle` (0.85), `rewordedCopy` (0.90, the same ad reworded), `sameTopic` (0.80). A group with many ads on many domains and pages is an angle the market scales: the strongest signal this source has. Grouping is slow on many ads (50,000 ads take about 90 seconds, and only the newest 50,000 of the filters are grouped): narrow with `savedInLastDays`, `languages` or `verticals` first;
+  - `orderBy`: without grouping `newest` (default), `longest` (earliest start first) or `copies` (most copies first); with `groupSimilar` `newest` (default), `oldest`, `mostAds` (biggest groups first) or `mostDomains`;
+  - `limitPer`: `language`, `vertical` or `languageAndVertical`: up to `maxPerSection` ads or groups (default 4, as on the CK page, max 50) for each language, vertical or pair, sections with most ads first, so one call covers every market and topic. `maxResults` still caps the total;
+  - `maxResults` (default 50, max 200) and `skip` for paging (with `limitPer`, skipped in every section);
+  - `includeImageUrls`: as for AdPlexity;
+  - `checkTested`, `testedDays`, `testedMinSimilarity`, `testedMaxMatches`: see "Was the angle tested?" below.
+- `inspire_titles_from_facebook_scrape_ads`: schedules Imagine titles from chosen ads, see "Imagine route" below.
 - `list_facebook_scrape_pages`: followed pages, most recently scraped first, with saved ads count, status, last scrape and new ads found by it. Filters: `text`, `minAds`, `includeInactive`.
 - `mark_facebook_scrape_ads_used`: marks scraped ads as used by this division, with a note. Ad ids of the two sources are different: mark each ad with the tool of its own source.
 
-All these tools only read (except the two mark tools, which only record usage). Adding pages, probes or one-off domain scrapes is done by people in CK. The scrape picks on its own which followed pages and landing domains to search next, favouring the ones that brought the most new ads recently.
+Titles:
+- `find_similar_titles`: checks titles (each with its `language`) against this division's titles, see below.
+
+All these tools only read, except the two mark tools (they only record usage) and the two inspire tools (they schedule Imagine titles for review; nothing is generated, published or spent). Adding pages, probes or one-off domain scrapes is done by people in CK. The scrape picks on its own which followed pages and landing domains to search next, favouring the ones that brought the most new ads recently.
 
 Pull in pages of 50 to 100 and summarise; never dump hundreds of ads into the chat.
+
+### Was the angle tested?
+
+`checkTested: true` on either search adds `testedMatches` to every ad; `find_similar_titles` does the same for any titles you pass (your own candidates, image texts, slugs). A match is one of **this division's** titles that:
+- is in the **same language** as the ad or title (titles are never compared across languages);
+- **spent within the last `testedDays` / `days` days** (default 7, max 365), today included;
+- is at least `testedMinSimilarity` / `minSimilarity` close in meaning. Levels: 0.90 same title (reworded or other numbers), **0.85 same angle (default)**, 0.80 same topic, 0.75 same theme.
+
+Each match gives its similarity, title and English title, spend / profit / ROI in that window in total and per feed and traffic network, the date, country and feed it last ran on, and its lifetime spend / profit / ROI, article count and countries. Matches are listed most recently run first; at most `testedMaxMatches` / `maxMatches` (default 3, max 20) per ad.
+
+Reading it:
+- **No matches**: nothing like it spent in that window. Untested or not run lately, a candidate for a test. Raise `days` (30, 90, 365) when you need to know whether it ever ran.
+- **Matches that lose** in the window: we tested it lately and it didn't pay; skip unless the ad brings a clearly different hook.
+- **Matches that win**: the angle works for us; it is already running, so it is not a new test. Look for a new hook or a new country on the same angle instead.
+- The ad's headline is compared (its image text first line when it has no headline). Headlines of arbitrage ads are often generic; when the image text carries the hook, check it with `find_similar_titles` too.
+- Choose the window and threshold for the question: `days: 7` answers "did we run this lately", a lower `minSimilarity` (0.80) catches the same topic with another hook.
+
+### Imagine route
+
+`inspire_titles_from_facebook_scrape_ads` and `inspire_titles_from_adplexity_ads` do what "use as inspiration" does on the CK spy ads pages: an AI writes new titles from the angles of the given ads, and they land on this division's **Imagine page** under `referenceName` (the user title) for people to review. Nothing is generated, published or spent. Parameters:
+- `adIds` (max 500; with `groupSimilar` pick the leader and, if useful, some `groupAdIds`) and `referenceName` (required, e.g. `fbs DE 2026-12-11`);
+- `countries`: empty = titles in the language of each ad (one request per ad language, `titleCount` split by the number of ads per language); with countries, one request per language of those countries, each with `titleCount` titles;
+- `titleCount` (default = number of ads), `rephraseCount` (default 0), `separatePrimaryText` (title from the ad headline, image text from the ad's image text);
+- `ignoreUsedAds`: **default `true`**, ads this division already used are left out and returned in `skippedUsed`;
+- `markAsUsed`: default `true`, the ads used are marked as used for this division (like the UI), so don't mark them again.
+
+Use the Imagine route when the user wants titles to review in CK; write titles yourself (steps 4 and 5) when the user wants them here in the chat or submitted directly. Never submit or schedule without the user's go, unless you run as a routine whose instructions say so.
+
+### Example: yesterday's scraped ads, untested angles
+
+1. `search_facebook_scrape_ads` with `savedInLastDays: 1`, `groupSimilar: "sameAngle"`, `orderBy: "mostAds"`, `limitPer: "languageAndVertical"`, `maxPerSection` as needed, `checkTested: true` (default `testedDays: 7`, `testedMinSimilarity: 0.85`). Add `languages` or `verticals` when the scope is narrower, or when grouping is slow.
+2. Keep groups with no `testedMatches` (or only old or small matches), favouring big groups on several domains and pages. Map each to this division's vertical or theme.
+3. Show the list per language and vertical; on the user's go call `inspire_titles_from_facebook_scrape_ads` once per batch, with `countries` when the user names markets.
 
 ## Shared memory
 
@@ -176,7 +219,7 @@ Ask (or take from the request) which countries, languages, verticals or networks
 
 ## 3. Check against the division
 
-Only bring angles we don't already run:
+Only bring angles we don't already run. First use `checkTested: true` on the searches (or `find_similar_titles` on the image text hooks), see "Was the angle tested?". Then:
 - Where it spends: one stats query (arbo-stat-queries skill) grouping 14 days by `Vertical.Name` and `Country` with spend and ROI. Place titles in verticals × countries that perform.
 - Overlap: one query over 30 days matching each candidate angle as a regex on `Title` (all verticals), returning count, spend, ROI and two sample titles per angle. Skip angles already well covered; treat an angle that clearly lost for us as weak evidence when it only spent a few dollars.
 
@@ -216,4 +259,4 @@ Show a table: #, vertical, country, title, English, source (AdPlexity or Faceboo
 
 ## 6. Mark the source ads
 
-Right after a successful submit, call `mark_adplexity_ads_used` (AdPlexity ads) and `mark_facebook_scrape_ads_used` (scraped ads) with the adIds behind the accepted titles (leave out skipped ones) and a note with the reference or tag. Later runs with `unusedOnly: true` then bring only new material. Marking is per division; it never hides ads from other divisions.
+The inspire tools mark their ads themselves (`markAsUsed`, default true). After titles written here, right after a successful submit, call `mark_adplexity_ads_used` (AdPlexity ads) and `mark_facebook_scrape_ads_used` (scraped ads) with the adIds behind the accepted titles (leave out skipped ones) and a note with the reference or tag. Later runs with `unusedOnly: true` then bring only new material. Marking is per division; it never hides ads from other divisions.

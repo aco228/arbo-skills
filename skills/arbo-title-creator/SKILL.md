@@ -138,6 +138,7 @@ For every candidate, check:
 - `TitleInEnglish` is a faithful translation of that exact `Title` (same values and claims), not a different suggestion.
 - `TitleInEnglish` has **at least 3 words** and is **at most about 70 characters**, so it isn't skipped as too long.
 - It is not a near-duplicate of another candidate or of a live title you saw in step 2.
+- **Was it run already?** Send all candidates in one `find_similar_titles` call (each with its own `language`, written exactly as it would run). It returns, per title, this division's titles of the same language that spent in the last `days` days (default 7) at or above `minSimilarity` (default 0.85, same angle), with spend, profit and ROI in that window, the last run date, country and feed, and lifetime results. A close match that is running or lost lately means drop or change the candidate; a match that won is a sign the angle works, not a new test. Use a longer `days` (30, 90) to ask whether the angle ever ran. Titles are compared only within their own language.
 - The native `Title` starts with a capital letter, follows the language's casing, and is grammatically correct with full diacritics. Read it as a native copywriter would before it goes on an ad.
 
 Drop or fix failures silently. Don't show broken candidates.

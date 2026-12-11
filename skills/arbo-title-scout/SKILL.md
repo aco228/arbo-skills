@@ -186,6 +186,7 @@ Each title needs: `vertical` (exact name), `countryCode`, `languageCode` (the co
 - `titleInEnglish` has at least 3 words and at most about 70 characters.
 - It is about as long and as specific as its source winner's `title`. Anything under about 4 words is suspect: fix it or drop it.
 - It is not a near-duplicate of another candidate, of `recentLaunches` or of `testedTitles` in that country. Compare the meaning, not the spelling: "Cheap beds" vs "Affordable beds and mattresses" in the same country, or "Continental tyres with fitting" vs "Continental all-season tyres with fitting", count as duplicates.
+- **Was it run already?** Send all candidates in one `find_similar_titles` call (each with its own `language`, written exactly as it would run). It returns, per title, this division's titles of the same language that spent in the last `days` days (default 7) at or above `minSimilarity` (default 0.85, same angle), with spend, profit and ROI in that window, the last run date, country and feed, and lifetime results. A close match that is running or lost lately means drop or change the candidate; a match that won is a sign the angle works, not a new test. Use a longer `days` (30, 90) to ask whether the angle ever ran. Titles are compared only within their own language.
 - Right before submitting, if more than an hour has passed since step 2, run the query again (a small `top` is enough) and re-check against `recentLaunches`.
 - It doesn't repeat losing DNA.
 
