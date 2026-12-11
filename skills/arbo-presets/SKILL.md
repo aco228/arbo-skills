@@ -12,7 +12,7 @@ A **preset** is a saved row on the Stats page (Stats → Presets). It has:
 3. **An optional action.** This is the action group built for the kept adsets: `actionType` plus its `actionValues`.
    - With no action, the preset is filter-only. A person uses it with the **Filter** button to look at adsets.
    - With an action, the **Group** button builds the action group for a person to review and execute.
-4. **Automation (optional).** When the preset is automated and preset automation is on for the division, the stats automation applies the preset by itself. It builds the action and executes it, with real money and real adsets, within the hour window and delay you set.
+4. **Automation (optional).** When the preset is automated, the stats automation applies the preset by itself. It builds the action and executes it, with real money and real adsets, within the hour window and delay you set.
 
 Every field, every comparator, the condition syntax and every action type are in [reference.md](reference.md). Read it before you create or change a preset. Don't guess field names: the tools reject unknown ones, and the error lists the valid names.
 
@@ -20,7 +20,7 @@ Every field, every comparator, the condition syntax and every action type are in
 
 | Tool | What it does |
 |---|---|
-| `list_stat_presets(isAutomated?, textContains?)` | Every preset with its full definition. Only the filter fields that are set are returned. `presetAutomationEnabled` tells whether preset automation runs for the division at all. |
+| `list_stat_presets(isAutomated?, textContains?)` | Every preset with its full definition. Only the filter fields that are set are returned. |
 | `create_stat_preset(title, category, description, filter?, actionType?, actionValues?, orderBy?, orderByDirection?, limit?, areKilledIncluded?, automation...)` | Saves a new preset. It is never automated. |
 | `update_stat_preset(presetId, ...)` | Changes an existing preset. Omitted arguments keep their saved value, and the filter is merged (see below). |
 
@@ -43,7 +43,6 @@ The action itself can still skip adsets (for example Pause skips already paused 
 
 **Automation** runs inside each stats refresh of the division, both the today-stats run and the yesterday-stats run. An automated preset acts only when all of these hold:
 
-- Preset automation is on for the division (`presetAutomationEnabled`).
 - `automationSource` matches the run (TodayStats, YesterdayStats, or AllStats for both).
 - The current server hour is inside `automationFromHour`–`automationToHour`. The server runs on **Central European time (CET/CEST), not UTC**. The from hour is inclusive, the to hour exclusive, and `-1` means no limit.
 - On today runs, at least `automationDelayHours` have passed since the preset last built an action group (`automationLastExecutionUtc`). Runs that found no adsets don't count.
