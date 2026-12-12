@@ -75,6 +75,7 @@ For example, `"y<0"` means "yesterday's value is below 0".
 
 - the same metric on another day, on **D** comparators: `y` (yesterday), `a` (average), `o` (overall). For example, `"<y"` means "today below yesterday".
 - the adset's own ROI or CPM: `roi`, `y-roi`, `o-roi`, `cpm`.
+- `yh`: the same metric **yesterday at this time** (yesterday's stats 24 hours before the latest stats collection), on these **D** comparators: Profit, Spend, Roi, Revenue, CTR, CPM, RPM, IRPM, ConverionRate, Impressions, Conversions, Clicks, ConvCost, ClickCost, ProfitPerConversion, RevenuePerConversion, Margin, CostToRevenueRatio, ClickToRevenueRatio. Adsets without stats yesterday at that time fail any condition with `yh`, and so do ratios when yesterday had nothing to divide by (no spend, clicks or conversions). CTR, CPM, IRPM, Margin and Impressions have it only from 2026-12-13. Example: `ProfitComparator: ">1&>=yh"` = profit above $1 and not behind yesterday at this time.
 
 Examples:
 
