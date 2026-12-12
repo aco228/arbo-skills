@@ -178,7 +178,8 @@ Reading it:
 
 `inspire_titles_from_facebook_scrape_ads` and `inspire_titles_from_adplexity_ads` do what "use as inspiration" does on the CK spy ads pages: an AI writes new titles from the angles of the given ads, and they land on this division's **Imagine page** under `referenceName` (the user title) for people to review. Nothing is generated, published or spent. Parameters:
 - `adIds` (max 500; with `groupSimilar` pick the leader and, if useful, some `groupAdIds`) and `referenceName` (required, e.g. `fbs DE 2026-12-11`);
-- `countries`: empty = titles in the language of each ad (one request per ad language, `titleCount` split by the number of ads per language); with countries, one request per language of those countries, each with `titleCount` titles;
+- titles are always in the language of each ad (one request per ad language, `titleCount` is the total, split by the number of ads per language);
+- `countries`: optional, used per ad language: ads in a language these countries speak get their titles spread evenly over them, e.g. `["MX","CO","AR","GB","CA"]` sends ES ads to MX/CO/AR and EN ads to GB/CA. An ad goes to another country only when it is obviously about it (names Spain, the US, their programs, places or currency). Ads in other languages, and every ad when `countries` is empty, get the country picked from the ad;
 - `titleCount` (default = number of ads), `rephraseCount` (default 0), `separatePrimaryText` (title from the ad headline, image text from the ad's image text);
 - `ignoreUsedAds`: **default `true`**, ads this division already used are left out and returned in `skippedUsed`;
 - `markAsUsed`: default `true`, the ads used are marked as used for this division (like the UI), so don't mark them again.
@@ -189,7 +190,7 @@ Use the Imagine route when the user wants titles to review in CK; write titles y
 
 1. `search_facebook_scrape_ads` with `savedInLastDays: 1`, `groupSimilar: "sameAngle"`, `orderBy: "mostAds"`, `limitPer: "languageAndVertical"`, `maxPerSection` as needed, `checkTested: true` (default `testedDays: 7`, `testedMinSimilarity: 0.85`). Add `languages` or `verticals` when the scope is narrower, or when grouping is slow.
 2. Keep groups with no `testedMatches` (or only old or small matches), favouring big groups on several domains and pages. Map each to this division's vertical or theme.
-3. Show the list per language and vertical; on the user's go call `inspire_titles_from_facebook_scrape_ads` once per batch, with `countries` when the user names markets.
+3. Show the list per language and vertical; on the user's go call `inspire_titles_from_facebook_scrape_ads` once per batch, with `countries` when the user names markets for a language (they only steer ads in the languages those countries speak).
 
 ## Shared memory
 
