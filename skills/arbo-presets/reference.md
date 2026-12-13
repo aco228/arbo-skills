@@ -274,6 +274,9 @@ A comparator with an empty condition (or `"0"` on non-D comparators) doesn't fil
 **ArticleTermsRescan** — asks for one rescan of the related-search terms shown on the article page, per article (several adsets of one article give one request, and an article with a rescan still pending is skipped). Works only for articles on FLW and MiraSearch feeds; others are rejected by the rescan task. The result (terms present or gone, last scan time, note) shows on the article page.
 - Values: none.
 
+**ArticleExaTitles** — sends the titles of the matched adsets (summed per title, country and vertical over the loaded days) to Exa title analysis: one request, split by country x vertical; each group gets web research on why its titles work now, new titles in the same country or in other countries the research supports, and optionally a report kept 2 days. Every run of the preset creates a new request, so it costs web research and AI per country x vertical each time. Results show on Imagine → Exa titles.
+- Values: `SubmitAs` (`Imagine` or `Generation`), `ReferenceName` (Imagine name, default `exa`), `GenerationTag` (default `t:exa`), `BudgetInCents` (generation; 0 = default, below 150 = default), `CreateReport` (false).
+
 ### Not available in presets
 
 These need a value typed per adset in the UI, so a preset could never change anything with them. The tools reject them:
