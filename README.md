@@ -11,6 +11,7 @@ Every skill is a folder under `skills/` with a `SKILL.md` (the open Agent Skills
 | `arbo-competitor-scout` | Pull competitors' grown Meta Ad Library ads into a local db and turn their angles into new titles |
 | `arbo-dashboards` | Build live dashboards and home-page widgets from stats queries |
 | `arbo-generate-image-prompt` | Design and manage base prompts for AI ad images |
+| `arbo-image-prompt-rotation` | Refresh a division's image prompts: judge CTR per vertical/theme, scout competitor image styles, build new prompts per scope, retire losers |
 | `arbo-memory` | Shared division memory: objectives, decisions, insights, journal, records of what was done (judged later), agents' own tasks, lessons and team-rule proposals |
 | `arbo-agent-databases` | An agent's own small databases for state between runs: one row per tracked item, read-only SQL, deleted after 7 days unused |
 | `arbo-presets` | Read, create and change Stats presets (saved filters with an optional automated action) |
