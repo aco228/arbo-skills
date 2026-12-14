@@ -50,7 +50,7 @@ An adset must pass **every** set field. Lists that are omitted or empty don't fi
 
 ### Condition syntax
 
-A condition is one or more comparisons. `&` (or `&&`) means AND, and `|` (or `||`) means OR. AND binds tighter, so `">10&<50|>100"` means (above 10 and below 50) or above 100. Spaces are ignored.
+A condition is one or more comparisons. `&` (or `&&`) means AND, and `|` (or `||`) means OR. AND binds tighter, so `">10&<50|>100"` means (above 10 and below 50) or above 100. Parentheses group parts of a condition: `">0&(y=0|y>-.2)"` means above 0 today and yesterday either 0 or above -0.2. Groups can be nested. Every `(` needs a matching `)`. Spaces are ignored.
 
 Each comparison has three parts, written together with no spaces: `[source]operator value`.
 
