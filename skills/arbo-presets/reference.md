@@ -164,6 +164,9 @@ A comparator with an empty condition (or `"0"` on non-D comparators) doesn't fil
 | `NumberOfPerAccountComparator` | Accounts the offer runs in |
 | `NumberOfPerCostCapComparator` | Adsets of the offer that have a cost cap |
 | `NumberOfPerAccCostCapComparator` | Adsets with a cost cap of the offer in this account |
+| `OfferProfitComparator` | Today's profit of all adsets of the offer in the country, killed ones included (dollars) |
+| `OfferRoiComparator` | ROI % of all adsets of the offer in the country |
+| `OfferPositiveRatioComparator` | Share of the offer's adsets in the country with profit > 0, 0..1 (`">=0.6"`) |
 
 **"Since" comparators.** For the budget/cap change, clone, transfer and revenue-change comparators, "never" is a very large number. So `">24"` also keeps adsets where it never happened. Use `"<24"` to mean "happened in the last 24h".
 

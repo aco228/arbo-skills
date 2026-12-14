@@ -170,6 +170,11 @@ Killed adsets in the list count as siblings too, so `AreOfferAdsetsPositives` is
 | `OfferCountWithCapAccount` | ... with a cap on the same account. |
 | `OfferCountAccounts` | Distinct accounts among them. |
 | `AreOfferAdsetsPositives` | All of them have today's profit > 0. |
+| `OfferProfit` | Summed newest-day profit of all of them, this one and killed ones included. Dollars. |
+| `OfferSpend`, `OfferRevenue` | Summed newest-day spend and revenue of all of them. Dollars. |
+| `OfferROI` | ROI % of the group, from `OfferRevenue` and `OfferSpend`. |
+| `OfferPositiveCount` | How many of them have today's profit > 0. |
+| `OfferPositiveRatio` | `OfferPositiveCount / OfferCount`, 0..1 (0.6 = 60% positive). |
 | `IsOldestInOffer` | This is the oldest loaded adset of its `OfferId` (highest `CreatedDays`), across all countries, accounts and traffic providers, killed and terminated ones left out. One per offer, none when all are killed. Same as the `old` keyword in Stats filters. |
 
 ### History of changes
