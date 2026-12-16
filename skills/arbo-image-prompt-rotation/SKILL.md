@@ -8,7 +8,7 @@ description: Run a full image prompt refresh for a CK division, the repeatable "
 You keep a division's ad image prompts fresh and profitable. One cycle:
 
 1. **Audit**: which verticals and themes carry the traffic, and how many prompts each has.
-2. **Judge**: CTR of every prompt against its own vertical or theme; find winners and proven losers.
+2. **Judge**: CTR of every prompt against other prompts in the same vertical or theme and the same country; find winners and proven losers.
 3. **Scout**: competitors' image ads, for styles the division does not have yet.
 4. **Build**: several new base prompts per vertical or theme, and check their test images.
 5. **Rotate**: retire proven losers (with the user's yes), record the batch, and judge it a few days later.
@@ -65,7 +65,7 @@ A routine that runs this cycle on a schedule can keep its pool state (prompt, sc
 1. `get_verticals` (whole division) for the names of verticals and themes.
 2. Run the **scope audit** query ([query.md](query.md) #1) for the traffic provider the prompts are for (usually Facebook): impressions share, CTR, ROI and number of named prompts per scope over the last 7 days.
 3. `list_image_prompts` with `vertical: "all"` and `kind: "Ad"` (or `Native` for native traffic): names, scopes, enabled state and descriptions. Count enabled prompts per scope, plus the enabled defaults that join every scope.
-4. Decide where to work: the scopes with a real share of impressions, low CTR against comparable scopes, or traffic that runs mostly on default prompts. Small scopes with almost no traffic get prompts only when the user wants them ready ("for all verticals we have, even unused").
+4. Decide where to work: the scopes with a real share of impressions, low CTR against comparable scopes, or traffic that runs mostly on default prompts. **Themes in use with no own prompt come first**: they never use their vertical's prompts, so they run on defaults only, and that is easy to miss. Small scopes with almost no traffic get prompts only when the user wants them ready ("for all verticals we have, even unused").
 
 Ask, or follow the user's request, for which traffic provider and which scopes. Don't mix providers: CTR on TikTok, Facebook and native are not comparable.
 
@@ -74,15 +74,15 @@ Ask, or follow the user's request, for which traffic provider and which scopes. 
 CTR is the first metric for an image: the image's job is the click. ROI and CPC are the guard rails.
 
 1. Run the **CTR trend** query (#4): is CTR moving in most scopes at once? Then it is the market (season, auction), not the prompts. Say so.
-2. Run the **prompt judge** query (#2): each prompt's CTR as an index of its scope's CTR (`idx`, 100 = scope average) over the last 7 days and over 14 days (`idxBoth`), with adsets, impressions, ROI and CPC.
+2. Run the **prompt judge** query (#2): each prompt's CTR against **other prompts in the same scope and country** (100 = the same), as `adj` over 14 and 7 days and `med` (the middle adset), with adsets, impressions, the share of the biggest adset and ROI. Never call a loser from the plain scope average: a prompt whose ads sit in low-CTR countries looks bad without being bad.
 3. Classify:
    - **Too young**: under ~8k impressions or under 5 adsets in the window. Wait. 8k from one adset is one title, not a prompt result.
-   - **Proven loser**: low `idx` (around 80 or lower) **and** low `idxBoth`, with enough data. One bad week is not proof: CTR per prompt swings ±20-30 points between weeks.
-   - **Winner**: high in both windows (around 115+). Its look is the DNA for new prompts **in the same scope**.
+   - **Proven loser**: `adj` around 80 or lower over 14 **and** 7 days, **and** a low `med`, with enough data. If one adset holds most of the impressions (`top`), it is not proven. One bad week is not proof: CTR per prompt swings ±20-30 points between weeks.
+   - **Winner**: `adj` and `med` both around 115+. Its look is the DNA for new prompts **in the same scope**.
    - **Keep despite low CTR**: CTR clearly under the scope but ROI clearly over it (in some divisions, Finance prompts with low CTR bring much better clicks). Name these to the user; don't retire them on CTR alone.
    - **Default prompts**: judge per scope. Losing in most of the impression-weighted scopes → candidate to retire. Winning in some, losing in others → keep, add strong own prompts to the losing scopes, or ask people whether those scopes should "use only own image prompts".
 4. Check earlier batches against their memory `Record`s with the **batch check** query (#3). Prompts with no impressions yet are listed in `notYetUsed` (too young, tiny scope, or a pool too big).
-5. **Retiring needs the user's yes.** Show the list (name, scope, idx in both windows, impressions, adsets, ROI) and ask. Then `set_image_prompts_enabled(promptIds, false)`: disable, never delete (deleting only when the user explicitly asks; disabled prompts can come back and stats keep their name).
+5. **Retiring needs the user's yes.** Show the list (name, scope, `adj` in both windows, `med`, impressions, adsets, ROI) and ask. Then `set_image_prompts_enabled(promptIds, false)`: disable, never delete (deleting only when the user explicitly asks; disabled prompts can come back and stats keep their name).
 
 Present the judgement short: overall CTR and its trend, the 3-6 worst and best prompts per scope that matter, and the retire list. Tables go in a file if the user works with files.
 
@@ -146,7 +146,7 @@ Fix a bad prompt by editing it (`get_image_prompt`, then `save_image_prompt` wit
 
 - Retire the proven losers from Step 2 once the user agrees (disable).
 - Save the memory `Record` for the batch (see Shared memory) with a judge date in 4-7 days; small scopes need longer.
-- **Judging a batch** (next cycle, or when asked): find its `Record`, run the batch check (#3) and the prompt judge (#2) for its scopes, classify each new prompt (too young / loser / normal / winner), update the record's outcome, and feed the result into the next plan: winners become the DNA of the next prompts in that scope, losers are retired.
+- **Judging a batch** (next cycle, or when asked): find its `Record`, run the batch check (#3) to see which prompts got traffic, then the prompt judge (#2) with `names` set to the batch, classify each new prompt (too young / loser / normal / winner), update the record's outcome, and feed the result into the next plan: winners become the DNA of the next prompts in that scope, losers are retired.
 - Keep the pool lean: when a scope has many enabled prompts and some sit near the bottom for weeks, retire before adding.
 
 ## What has held in one division (Dec 2026): test it in yours
@@ -154,8 +154,10 @@ Fix a bad prompt by editing it (`get_image_prompt`, then `save_image_prompt` wit
 These are findings from earlier cycles in one division, not rules. Check them against your own data before relying on them.
 - Real photos with the headline **on a real object or person** (handwritten note in hand, cardboard sign, shelf sign, selfie with a sign, key with a tag, fridge note) beat designed or editorial layouts (tabloid page, caption card, collage, brochure, glossy 3D, anatomy guide) by 20-40% CTR within the same vertical.
 - A winning look moved to another vertical mostly lost its edge (index ~90-107 instead of 120-150).
-- In Finance, the lowest-CTR prompts had the best ROI: low CTR filtered for better clicks.
-- A default "scenic poster" prompt was fine in Travel and worst in Finance and Health: defaults need per-scope judging.
+- Some low-CTR Finance prompts had a very good ROI (59-94%): check ROI before retiring on CTR.
+- **Country mix fooled us once**: against the scope average, a default "scenic poster" prompt looked worst in Finance and Health (about half the average CTR). Against other prompts in the same country it was clearly above average in Finance and only ~10% below in Health. It nearly got disabled for nothing.
+- The handwritten note in hand is the steadiest winner: above the other prompts in about 3 of 4 adsets, in most scopes.
+- New batches as a whole land around average (97-98): expect a few winners per batch, not a lift from the batch itself.
 - Competitors' longest-running ads (up to 800+ days) in Shopping, Home and Real Estate are plain phone photos with no text on the image at all, the opposite of the first point. Worth a test, judged on CTR and ROI together.
 - CTR per prompt swings 20-30 index points week to week; only both windows together are proof.
 

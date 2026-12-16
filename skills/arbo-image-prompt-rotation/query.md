@@ -35,47 +35,50 @@ AddData("scopes", a.GroupBy(x => new { s = x.Theme?.Name ?? x.Vertical?.Name ?? 
 
 Read it: scopes with a real share of impressions are the ones to work on. A scope with traffic but almost no named prompts runs mostly on default prompts: it needs its own.
 
-## 2. Prompt judge: CTR per prompt against its scope, in two windows
+## 2. Prompt judge: CTR per prompt against other prompts in the same scope and country
 
-The core query. A prompt is only judged inside its scope (a Finance prompt against Finance), because CTR differs a lot between verticals. Default prompts show up once per scope they ran in, and are judged per scope.
+The core query. CTR differs a lot between verticals **and between countries**, and one prompt's ads can sit mostly in low-CTR countries. So every adset is compared only with adsets of **other prompts in the same scope and country**. Comparing with the scope average alone gives wrong losers. Default prompts show up once per scope they ran in.
 
 ```csharp
-var recent = 7;          // judged window
-var minImp = 8000;       // impressions needed in the judged window to judge a prompt at all
 var provider = "Facebook";
-var all = (await LoadStatsYesterdayWithDays(recent * 2))
-    .Where(x => x.TrafficProvider.ToString() == provider && x.Impressions.Overall > 0).ToList();
-var last = (await LoadStatsYesterdayWithDays(recent))
-    .Where(x => x.TrafficProvider.ToString() == provider && x.Impressions.Overall > 0).ToList();
+var feed = "";            // e.g. "FLW" to judge one feed type, "" = all feeds
+var minImp = 8000;        // impressions a prompt needs over the 14 days
+var minAdsetImp = 300;    // smaller adsets have no usable CTR
+string[] names = {};      // only these prompts (a batch); empty = all with enough impressions
 Func<StatResponseAdset, string> scope = x => x.Theme?.Name ?? x.Vertical?.Name ?? "none";
-Func<IEnumerable<StatResponseAdset>, double> imp = g => g.Sum(x => x.Impressions.Overall);
-Func<IEnumerable<StatResponseAdset>, double> ctr = g => g.Sum(x => x.Clicks.Overall) / Math.Max(1, g.Sum(x => x.Impressions.Overall)) * 100;
-var scopeCtr = last.GroupBy(scope).ToDictionary(g => g.Key, g => ctr(g));
-var scopeCtrAll = all.GroupBy(scope).ToDictionary(g => g.Key, g => ctr(g));
-AddData("scopeCtr", scopeCtr.OrderByDescending(x => x.Value).Select(x => $"{x.Key}: {Math.Round(x.Value, 2)}").ToList());
-var rows = last.Where(x => x.ImagePromptName != null)
-    .GroupBy(x => new { s = scope(x), p = x.ImagePromptName })
-    .Where(g => imp(g) >= minImp)
-    .Select(g => {
-        var allP = all.Where(x => scope(x) == g.Key.s && x.ImagePromptName == g.Key.p).ToList();
-        return new {
-            g.Key.s, g.Key.p,
-            adsets = g.Select(x => x.AdsetId).Distinct().Count(),
-            impK = Math.Round(imp(g) / 1000),
-            ctr = Math.Round(ctr(g), 2),
-            idx = Math.Round(ctr(g) / scopeCtr[g.Key.s] * 100),                      // 100 = scope average
-            idxBoth = Math.Round(ctr(allP) / scopeCtrAll[g.Key.s] * 100),            // same over both windows
-            roi = Math.Round(g.Sum(x => x.Profit.Overall) / Math.Max(1, g.Sum(x => x.Spend.Overall)) * 100),
-            cpc = Math.Round(g.Sum(x => x.Spend.Overall) / Math.Max(1, g.Sum(x => x.Clicks.Overall)) * 100, 1)
-        };
-    })
-    .OrderBy(x => x.s).ThenBy(x => x.idx).ToList();
-AddData("prompts", rows.Select(r => $"{r.s} | {r.p} | n{r.adsets} | {r.impK}k | ctr {r.ctr} | idx {r.idx} (14d {r.idxBoth}) | roi {r.roi} | cpc {r.cpc}c").ToList());
+Func<StatResponseAdset, string> cell = x => scope(x) + "|" + x.Country;
+Func<List<double>, double> med = v => { var s = v.OrderBy(q => q).ToList(); return s.Count == 0 ? 0 : s.Count % 2 == 1 ? s[s.Count / 2] : (s[s.Count / 2 - 1] + s[s.Count / 2]) / 2; };
+var res = new Dictionary<int, Dictionary<string, (int n, double imp, double med, double adj, double roi, double top)>>();
+foreach (var d in new[] { 14, 7 }) {
+    var all = (await LoadStatsYesterdayWithDays(d)).Where(x => x.TrafficProvider.ToString() == provider
+        && (feed == "" || x.AffiliateModel.FeedType.ToString() == feed) && x.Impressions.Overall >= minAdsetImp).ToList();
+    var cells = all.GroupBy(cell).ToDictionary(g => g.Key, g => g.ToList());
+    var r = all.Where(x => x.ImagePromptName != null).Select(x => {
+        var o = cells[cell(x)].Where(y => y.ImagePromptName != x.ImagePromptName).ToList();
+        var ok = o.Count >= 3;   // need at least 3 other adsets in the same scope and country
+        var m = ok ? med(o.Select(y => y.Clicks.Overall / y.Impressions.Overall).ToList()) : 0;
+        var exp = ok ? o.Sum(y => y.Clicks.Overall) / o.Sum(y => y.Impressions.Overall) * x.Impressions.Overall : 0;
+        return new { key = scope(x) + " | " + x.ImagePromptName, x, m, exp };
+    }).Where(q => q.m > 0 && q.exp > 0).ToList();
+    res[d] = r.GroupBy(q => q.key).ToDictionary(g => g.Key, g => (g.Count(), g.Sum(q => q.x.Impressions.Overall),
+        med(g.Select(q => q.x.Clicks.Overall / q.x.Impressions.Overall / q.m * 100).ToList()),
+        g.Sum(q => q.x.Clicks.Overall) / g.Sum(q => q.exp) * 100,
+        g.Sum(q => q.x.Profit.Overall) / Math.Max(1, g.Sum(q => q.x.Spend.Overall)) * 100,
+        g.Max(q => q.x.Impressions.Overall) / g.Sum(q => q.x.Impressions.Overall) * 100));
+}
+AddData("prompts", res[14].Where(p => names.Length > 0 ? names.Contains(p.Key.Split(" | ")[1]) : p.Value.imp >= minImp)
+    .OrderBy(p => p.Key.Split(" | ")[0]).ThenBy(p => p.Value.adj).Select(p => {
+        var w = res[7].ContainsKey(p.Key) ? $"{Math.Round(res[7][p.Key].adj)}" : "-";
+        var v = p.Value;
+        return $"{p.Key} | n{v.n} | {Math.Round(v.imp / 1000)}k | adj {Math.Round(v.adj)} (7d {w}) | med {Math.Round(v.med)} | top {Math.Round(v.top)}% | roi {Math.Round(v.roi)}";
+    }).ToList());
 ```
 
-Notes:
-- `idx` is the prompt's CTR as a % of its scope's CTR in the judged window. `idxBoth` is the same over both windows: a loser should be low in both, not only in the last week.
-- `n` (adsets) matters: 8k impressions from one adset is one title, not a prompt result. Want 5+ adsets before you call a loser.
+Read it (100 = same as the other prompts in the same scope and country):
+- `adj`: clicks the prompt got as a % of the clicks other prompts would have got on the same impressions, over 14 days and (in brackets) the last 7 days. Weighted by impressions.
+- `med`: the middle adset's CTR against the middle adset of the other prompts. Every adset counts the same, so one big adset can't decide it.
+- `top`: share of the impressions that came from the prompt's biggest adset. Above ~60%, `adj` is mostly about one title: trust `med`.
+- `n`: adsets that could be compared. Adsets with fewer than 3 others in the same scope and country are left out, so `n` can be lower than in other queries.
 
 ## 3. Batch check: how a launched batch is doing
 
@@ -97,6 +100,8 @@ AddData("batch", a.Where(x => names.Contains(x.ImagePromptName))
     }).ToList());
 AddData("notYetUsed", names.Where(n => !a.Any(x => x.ImagePromptName == n)).ToList());
 ```
+
+`idx` here is against the scope average, without the country correction: use it only to see which prompts got traffic. For the verdict, run the prompt judge (#2) with `names` set to the batch.
 
 `notYetUsed` lists prompts with no impressions yet: too young, a scope with little traffic, or a pool so big the prompt is rarely picked (see "Pool size" in SKILL.md).
 
