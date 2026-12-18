@@ -37,6 +37,7 @@ An adset must pass **every** set field. Lists that are omitted or empty don't fi
 | `languages` | Article language codes to keep, for example `["DE","EN"]`. |
 | `onlyNotGeoLocked` | true keeps only adsets that are not geo-locked. |
 | `onlyWhereAllOfferAdsetsArePositive` | true keeps only adsets whose offer's adsets are all positive. |
+| `onlyStoppedNextDay` | true keeps only adsets that spent on the loaded day and not on the day after (stopped that day, `RanNextDay == false`). Works only with `automationSource` `YesterdayStats` (or a past day on the Stats page); on today stats nothing passes. |
 | `statuses` | Adset statuses to keep: `Active`, `Paused`, `Killed`, `Terminated`, `Scheduled`, `Initialized`. Usually `["Active"]`, or `["Active","Paused"]`. |
 | `trends` | Day-by-day ROI history type: `MinimumNotMet`, `Mixed`, `MoreNegative`, `MorePositive`, `AlwaysPositive`, `AlwaysNegative`. |
 | `profitTrends` | Profit direction: `Flat`, `Up`, `Down`. |
