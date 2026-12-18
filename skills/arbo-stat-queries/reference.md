@@ -113,6 +113,8 @@ Which adsets are in the list: **every adset of the division that has stats on an
 
 `Terminated` is a kill that cannot be undone: set only by a person in the UI (complications, compliance), paused on Facebook, and no tool, script or reset changes the adset again. Treat it as killed in every query (`Status is AdsetStatus.Killed or AdsetStatus.Terminated`, or the `IsKilledOrTerminated()` extension).
 
+`AccountProblem` means the adset's traffic account is in Problem (banned or can't spend). CK set it on every adset of the account (whatever status it had, except Terminated) and puts the old status back when the account recovers. It is not a performance signal: leave these adsets out of win/loss, kill-pattern and test analyses (or report them apart), and don't count them as killed. `IsKilledOrTerminated()` is false for them. The only action that works on them is a replicate to another account.
+
 ### Identity and state
 | Member | Type | Meaning |
 |---|---|---|
@@ -275,7 +277,7 @@ One value per loaded day, **newest first**.
 
 Enums change during development: these lists are a snapshot and can be out of date. `get_stat_response_adset_definition` returns the current values (read from the code on every call); to see which values actually occur in the division, run a stats query that returns the distinct values. Affiliates are data, not an enum: compare `AffiliateName` or `AffiliateModel.FeedType`, and use `get_affiliate_providers` / `get_affiliate_feed_types` for what the division supports.
 
-- `AdsetStatus`: `Unknown`, `Initialized`, `Active`, `Scheduled`, `Killed`, `Paused`, `Terminated` (permanent kill set by a person in the UI; treat as killed, never changeable)
+- `AdsetStatus`: `Unknown`, `Initialized`, `Active`, `Scheduled`, `Killed`, `Paused`, `Terminated` (permanent kill set by a person in the UI; treat as killed, never changeable), `Sleep`, `AccountProblem` (the adset's account is banned or can't spend; old status comes back when the account recovers; not a performance signal, only a replicate to another account works)
 - `TrafficProvider`: `Unknown`, `Undefined`, `Facebook`, `Taboola`, `Tiktok`
 - `AdsetOrigin` (named `FacebookAdsetOrigin` before; that name no longer compiles): `Unknown`, `RegularPublish`, `LostAndFound`, `AiCloneAdset`, `AiCloneWithCap`, `AiReplicate`, `TrafficAdsetClone`, `TrafficAdsetCloneWithCap`, `TrafficAdsetCloneToCountry`, `TransferToAccount`, `TransferToTiktok`, `Ui_CountryPublish`
 - `ChangeModelType`: `Status`, `BudgetDecrease`, `BudgetIncrease`, `CapDecrease`, `CapIncrease`

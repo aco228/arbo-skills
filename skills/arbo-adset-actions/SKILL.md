@@ -59,6 +59,12 @@ Pick by intent: if the adset should come back within a day, pause; if it shouldn
 
 A fourth status exists that no tool sets: **Terminated**. It means the same as Killed for stats and automation (stopped, no planned return, paused on Facebook), but it is **not reversible**. Only a person can set it, through the CK UI, when an adset or a whole campaign must never run again for a complication or compliance reason. Every tool and script refuses to touch a terminated adset: kill, pause, activate, budget and cap changes all fail on it, and no timed reset ever brings it back. If the user asks you to reactivate or change a terminated adset, say that it was terminated permanently by a person and cannot be changed by any tool. If the user wants a permanent kill, tell them it is done in the UI (System → Search facebook adsets), not through you.
 
+### AccountProblem adsets (only replicate works)
+
+When a traffic account goes into Problem (banned or unable to spend), CK sets every adset of that account to **AccountProblem**: Active, Paused, Sleep, Scheduled, Initialized and Killed ones alike (Terminated stays Terminated). The adset keeps the status, budget and cap it had, and gets them back automatically when the account recovers. An AccountProblem adset says nothing about its own performance: it stopped because of the account, so never read it as a loser, never judge a test by it and never count it as killed in an analysis.
+
+While an adset is AccountProblem the **only** action that works is a replicate to another account (`submit_adset_replicates`, `submit_adset_replicates_with_budget`). It works even if the adset was Killed before the problem and even if it did not spend today. Kills, pauses, activations, budget and cap changes, duplicates and clones may still be accepted, but nothing is sent to the traffic network and the adset does not change, so don't submit them. To save a winner from a banned account, replicate it to a healthy account.
+
 ### Clone budget
 
 **50 USD a day is the default clone budget** (it is what `submit_adset_clones_with_cap` always uses). When the user gives a budget, use theirs. When you choose it yourself:
