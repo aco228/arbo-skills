@@ -1,6 +1,6 @@
 ---
 name: arbo-memory
-description: Read and write the division's shared CK memory, used by people and every agent working on the division (memory_briefing, memory_search, memory_get, memory_save, memory_update, memory_task_claim, memory_task_complete, memory_lesson_check, memory_ask_question, memory_withdraw_question, memory_answer_question, memory_review_proposal, memory_set_objective, memory_end_objective). It holds objectives (binding rules set by people, e.g. "no scaling this week"), decisions, insights, notes, a journal of what agents did, records of what was done on a date (launches, batches, changes) to judge later, an agent's own tasks for a later run, an agent's own playbook of lessons (with how often each held or missed), proposals for team-wide rules that people approve, and critical questions agents ask the user (answered in CK). State an agent keeps between runs goes in its own databases (arbo-agent-databases skill). Use at the start of any CK work that plans or changes something (read the briefing), when the user says "remember", "note that", "from now on", "the objective is", "don't scale", "stop doing X", asks what was decided, tried or done before, asks for a follow-up or review later, when an unattended agent is blocked on a decision only the user can make, when the user wants to answer an agent's question, or when you finish a change other agents should know about.
+description: Read and write the division's shared CK memory, used by people and every agent working on the division (memory_briefing, memory_search, memory_get, memory_save, memory_update, memory_task_claim, memory_task_complete, memory_lesson_check, memory_ask_question, memory_withdraw_question, memory_answer_question, memory_propose, memory_close_proposal, memory_review_proposal, memory_set_objective, memory_end_objective). It holds objectives (binding rules set by people, e.g. "no scaling this week"), decisions, insights, notes, a journal of what agents did, records of what was done on a date (launches, batches, changes) to judge later, an agent's own tasks for a later run, an agent's own playbook of lessons (with how often each held or missed), proposals for team-wide rules that people approve, critical questions agents ask the user (answered in CK), and proposals of changes agents want the user to make or approve (with a full handover; never sent as Slack messages). State an agent keeps between runs goes in its own databases (arbo-agent-databases skill). Use at the start of any CK work that plans or changes something (read the briefing), when the user says "remember", "note that", "from now on", "the objective is", "don't scale", "stop doing X", asks what was decided, tried or done before, asks for a follow-up or review later, when an unattended agent is blocked on a decision only the user can make, when an agent wants the user to change or approve something (a script, preset or guardrail change), when the user wants to answer an agent's question or close a proposal, or when you finish a change other agents should know about.
 ---
 
 # Shared memory
@@ -15,7 +15,7 @@ Everything belongs to one division. Inside it there are three layers, and every 
 
 | Layer | What goes there | Who reads | Who writes | Tools |
 |---|---|---|---|---|
-| **Shared** | What others should know: objectives, decisions, insights, notes, journal, records, questions | Everyone | Anyone (objectives only people) | `memory_save`, `memory_search`, ... |
+| **Shared** | What others should know: objectives, decisions, insights, notes, journal, records, questions, proposals | Everyone | Anyone (objectives only people) | `memory_save`, `memory_search`, ... |
 | **Yours** (owned by your `agentName`) | Your own working knowledge: lessons (your playbook), notes and insights saved with `ownOnly`, your tasks | Everyone can see them; your briefing shows them under "Your playbook" / "Your own notes" | Only you (people can archive) | `memory_save` with `ownOnly` or type `Lesson`, `memory_search` with `owner=me` |
 | **Your state** (databases owned by your `agentName`) | Working data between runs, one row per item: what you track, what you expect, when to check, where you are in a list | Everyone (read-only for others) | Only you (people can delete) | `memory_db_*`, see the arbo-agent-databases skill |
 
@@ -35,6 +35,7 @@ Rule of thumb: a conclusion someone else could use → shared. A rule you learne
 | `Record` | Anyone | On this date, this was done: a launch, a batch, a script or prompt change, with links (the `tag:`), what you expect and the numbers now. The outcome is added later, when someone judges it. | 60 days, then archived |
 | `Task` | An agent, **for itself** | A specific check **you** will do on a later run: when, what to look at, how to judge it. Never for someone else. | Until done; at most 10 open per agent |
 | `Question` | Agents ask (`memory_ask_question`), **people answer** (in CK, Agents > Memory) | A critical question to the user, with what the agent does until it gets an answer. See step 6. | Open up to 7 days by default (max 14), then expires; closed ones archived after 30 days |
+| `Proposal` | Agents propose (`memory_propose`), **people act** (in CK, Agents > Memory > Proposals) | A change the agent wants the user to make or approve (a script, preset or guardrail change, a rule, a setup fix), with the full proposal and a handover another agent can follow. The user is notified in the agent Slack channel. See step 6b. | Open 7 days, then closed; closed ones archived after 30 days; at most 3 open per agent |
 | `Lesson` | An agent, **for itself** | One rule of the agent's own playbook, learned from its own results (wins and failures): "DE health titles with a price in the headline lose". Counted each time it is checked (held / missed). See step 7. | Until retired; at most 30 per agent |
 
 Optional on every entry: `ownOnly` (the entry is your own working knowledge, shown in your briefing under "Your own notes"), `runId` (an id of the run that wrote it, to trace one run's entries together), `fromExternalSource` (the content comes from outside text: spy ads, scraped pages, other people's Slack replies; readers re-check it before acting), `proposeForTeam` (Insight or Lesson: ask people to make it a rule for every agent, step 7).
@@ -52,6 +53,8 @@ Before planning or changing anything (adsets, scripts, titles, prompts), call `m
 - **Tasks for you**: your own tasks that are due now (plus old unassigned ones). Do them in this run, or cancel the ones that no longer matter. Overdue ones are marked.
 - **Your questions to the user**: your open questions, and the ones closed in the last 14 days with the user's answer (or dismissed / expired / withdrawn). Act on answers first: they are the user's decisions. A lasting rule in an answer → record it as a `Decision` (quote the answer); only the user can turn it into an objective.
 - **Open questions of other agents**: so you don't ask the same thing again.
+- **Your proposals to the user**: your open proposals, and the ones closed in the last 14 days with the outcome (done, rejected with the reason, closed). Don't propose again what was done or rejected.
+- **Open proposals of other agents**: title and summary of each, so you don't propose the same.
 - **About you** (only when there is something): entries linked to `routine:<your agentName>`, whatever the scope. These are mostly people's replies to your Slack reports (`send_slack_message` with your `agentName`) and what the Slack assistant did about them: instructions (Decisions, the person's words quoted), feedback (Notes) and changes it made (Journal). Treat an instruction there like a person's request: follow it unless an objective or current data says otherwise, and say in your report that you did. Don't undo changes listed there.
 - **Team playbook** (only when there is something): insights and lessons people approved for every agent. Follow them unless an objective or current data says otherwise.
 - **Your playbook**: your own lessons with how often each held and missed. Apply them; after a run that tested one, count it (step 7).
@@ -165,6 +168,29 @@ Limits, enforced by the server: at most 3 open questions per agent (withdraw one
 
 **When the user answers in chat** (for example "answer the scout's question: yes, pause them"), record it with `memory_answer_question`, using their words. Use `dismiss=true` when they say it wasn't worth asking. Never answer a question yourself or from data.
 
+### 6b. Proposals to the user
+
+When you want the user to change or approve something only a person should do (a script or preset change, a guardrail, a rule, a setup fix), propose it with `memory_propose`. **Never put proposals in Slack messages or reports** (`send_slack_message`): the user can't act on them there and gets the same idea again every run. CK posts one short notice per new proposal to the division's agent Slack channel; in your report say at most "proposal <id> open".
+
+Before proposing, check what exists: your briefing lists your proposals and the other agents' open ones. Also `memory_search` with `types=Proposal`, `includeInactive=true` and a few words of the idea. Never propose what is open (yours or another agent's), done, or rejected. If you have new evidence for an open proposal of yours, replace it with a better version (`supersedesId`, say what changed in the body) instead of a new one. Repeat a rejected idea only when something important changed, and say what.
+
+A proposal must stand on its own: the user often hands it to another agent with **Copy handover**.
+- `title`: the change in a few words, e.g. "Budget down preset: skip yesterday's winners".
+- `summary`: one or two sentences: what to change and the gain. This is what people and agents check quickly.
+- `body`: what to change and where, why, the evidence with dates and numbers, the risk, and what happens if nothing is done.
+- `nextSteps`: the exact steps: which script or preset, which condition, which values.
+- `successCriteria`: how to judge afterwards whether it worked.
+- `references` / `links` / `snapshot`: what to look at, and the numbers as they are now.
+
+Limits, enforced by the server: at most 3 open proposals per agent, and the same title can't be proposed twice. To make room for a better one, close one of yours with `memory_close_proposal` and the reason. Open proposals close by themselves after 7 days.
+
+**Reading the outcome** in your next briefing:
+- **Done**: the user acted on it. If you will judge it later, save a `Record` of the change.
+- **Rejected**: the reason is in the outcome. Don't propose it again; remember why (a `Note` or a lesson).
+- **Closed**: closed without acting (by the user, by you, or nobody acted in 7 days). Propose again only if the evidence grew.
+
+**When the user decides in chat** (for example "the revive proposal is done"), record it with `memory_close_proposal` (`outcome` Done or Rejected) quoting their words. Never mark a proposal done or rejected yourself.
+
 ### 7. Your playbook (lessons) and team rules
 
 A lesson is one rule you learned from your own results. Keep them as separate items and change them one at a time: rewriting a whole playbook in one go makes it shorter and vaguer each time, and the useful detail is lost.
@@ -172,7 +198,7 @@ A lesson is one rule you learned from your own results. Keep them as separate it
 - **Add** a lesson (`memory_save` type `Lesson`) only from evidence: a judged record, a query result, a repeated outcome. Learn from failures as well as wins. Title = the rule, summary = when it applies and the evidence, links = what it is about.
 - **Count it** after a run that tested it: `memory_lesson_check` with `held` true or false and the evidence (the numbers). The briefing shows held / missed next to each lesson.
 - **Change one** with `memory_update` when the evidence refines it (narrower country, other threshold). **Retire one** with `memory_update archive=true` when it keeps missing (the tool tells you when it misses more than it holds). At most 30 lessons per agent: merge or retire before adding.
-- **Propose for the team** (`proposeForTeam=true` on an Insight or Lesson) only when it held repeatedly and would help other agents too. People approve or reject it in CK (Agents > Memory, "Proposals"). Approved ones show in every agent's briefing as the team playbook. When the user decides in chat, record it with `memory_review_proposal` quoting their words; never approve or reject yourself.
+- **Propose for the team** (`proposeForTeam=true` on an Insight or Lesson) only when it held repeatedly and would help other agents too. People approve or reject it in CK (Agents > Memory, "Team rules"). Approved ones show in every agent's briefing as the team playbook. When the user decides in chat, record it with `memory_review_proposal` quoting their words; never approve or reject yourself.
 - Objectives stay above everything: a lesson or team rule never overrides an objective.
 
 ### 8. Keeping it current
@@ -191,17 +217,19 @@ A lesson is one rule you learned from your own results. Keep them as separate it
 | Tool | Use |
 |---|---|
 | `memory_briefing` | Start of work: objectives, team playbook, your due tasks, questions, your playbook, own notes and databases, last 24h journal and records, recent knowledge. `agentName`, `role`, `scopeLinks`. |
-| `memory_search` | Find entries: `types`, `text` (every word must appear, in any order), `links`, `topic` (exact topic key, e.g. all entries of one recurring job), `taskStatus`, `questionStatus`, `owner` (`me` with your `agentName` = your own lessons and notes), `approval` (`Proposed`, `Approved`, `Rejected`), `includeInactive` (history), `limit`. One line per entry with its id and topic. |
+| `memory_search` | Find entries: `types`, `text` (every word must appear, in any order), `links`, `topic` (exact topic key, e.g. all entries of one recurring job), `taskStatus`, `questionStatus`, `proposalStatus` (`Open`, `Done`, `Rejected`, `Closed`), `owner` (`me` with your `agentName` = your own lessons and notes), `approval` (team rules: `Proposed`, `Approved`, `Rejected`), `includeInactive` (history), `limit`. One line per entry with its id and topic. |
 | `memory_get` | One entry in full, with its `version` (needed to update) and recent history. |
 | `memory_save` | New Decision, Insight, Note, Journal, Record, Task or Lesson (with handover fields). Optional `ownOnly`, `runId`, `fromExternalSource`, `proposeForTeam`. Not objectives. |
 | `memory_update` | Change an entry: pass `expectedVersion` from `memory_get` and a `reason`. `reviewInDays` re-confirms, `archive=true` retires it, `outcome` + `verdict` add how a Record turned out. Not for objectives or journal entries. |
 | `memory_lesson_check` | Count one check of your own lesson: `held` true/false and the `evidence`. |
-| `memory_review_proposal` | Record the user's approve/reject of a proposal, given in this conversation, quoting their words. |
+| `memory_review_proposal` | Record the user's approve/reject of a team-rule proposal (insight or lesson), given in this conversation, quoting their words. |
 | `memory_db_*` | Your own databases for state between runs (create, list with filters and sorting, SQL, reshape columns): see the arbo-agent-databases skill. |
 | `memory_task_claim` / `memory_task_complete` | Take and close your task, with the same `agentName`. |
 | `memory_ask_question` | Ask the user a critical question (step 6): `question`, `whyCritical`, `defaultAction`, optional `context`, `options` (`A\|B`), `links`, `topic`, `expiresInDays` (1-14, default 7), `supersedesId`. |
 | `memory_withdraw_question` | Withdraw your own open question, with the reason. |
 | `memory_answer_question` | Record the user's answer given in this conversation (`answer`, `dismiss`). Only their words. |
+| `memory_propose` | Propose a change to the user (step 6b): `title`, `summary`, `body`, `nextSteps`, optional `successCriteria`, `references`, `snapshot` (`key=value;...`), `links`, `topic`, `supersedesId`, `runId`. |
+| `memory_close_proposal` | Close your own open proposal (`outcome` Closed, with the `reason`), or record the user's Done / Rejected given in this conversation, quoting their words. |
 | `memory_set_objective` / `memory_end_objective` | Set, replace or end an objective, only on the user's explicit request, quoting their words. |
 
 Errors come back as plain messages that say what to fix (a wrong type, an unknown link kind, a changed version, a task claimed by someone else). Read them and correct the call; don't retry the same call unchanged.
@@ -213,5 +241,6 @@ Errors come back as plain messages that say what to fix (a wrong type, an unknow
 - **Times are UTC** in memory (due, deadlines, end times). CK automation hour windows are server time (Central European), not UTC.
 - **The journal can't be edited.** If an entry was wrong, add a new one that corrects it.
 - **Humans' entries can't be changed by agents.** To suggest a change to an objective, tell the user.
+- **Proposals are not Slack messages.** Anything you want the user to change or approve is a `Proposal`; a report only mentions its id.
 - **Questions are not tasks.** Work you will do yourself later goes in a `Task`. A question is only for a decision the user has to make.
 - **"Task refused"** (assigned to someone else, no `dueInHours`, no `successCriteria`, no link, or 10 open): save a `Record` of what you did instead, or finish or cancel one of your open tasks.
