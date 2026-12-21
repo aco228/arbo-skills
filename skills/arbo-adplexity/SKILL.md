@@ -154,7 +154,7 @@ Facebook ad library scrape:
 Titles:
 - `find_similar_titles`: checks titles (each with its `language`) against this division's titles, see below.
 
-All these tools only read, except the two mark tools (they only record usage) and the two inspire tools (they schedule Imagine titles for review; nothing is generated, published or spent). Adding pages, probes or one-off domain scrapes is done by people in CK. The scrape picks on its own which followed pages and landing domains to search next, favouring the ones that brought the most new ads recently.
+All these tools only read, except the two mark tools (they only record usage) and the two inspire tools (they schedule Imagine titles for review; nothing is generated, published or spent). Adding pages, probes or one-off domain scrapes is done by people in CK. The scrape picks on its own which followed pages and landing domains to search next (only landing domains whose search feed is known: Google, Yahoo or Bing), favouring the ones that brought the most new ads recently.
 
 Pull in pages of 50 to 100 and summarise; never dump hundreds of ads into the chat.
 
