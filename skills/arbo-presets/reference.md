@@ -100,7 +100,7 @@ A comparator with an empty condition (or `"0"` on non-D comparators) doesn't fil
 |---|---|
 | `ProfitComparator` | Profit (D) |
 | `AvgProfitComparator` | Average daily profit |
-| `PredictedProfitComparator` | Experimental: profit predicted for the end of today (adsets without a prediction never match) |
+| `PredictedProfitComparator` | Retired V1 filter. Ignored for compatibility with saved presets. |
 | `OverallProfitComparator` | Profit over all loaded days |
 | `SpendComparator` | Spend (D) |
 | `OverallSpendComparator` | Spend over all loaded days |
