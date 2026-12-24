@@ -38,7 +38,7 @@ An adset must pass **every** set field. Lists that are omitted or empty don't fi
 | `onlyNotGeoLocked` | true keeps only adsets that are not geo-locked. |
 | `onlyWhereAllOfferAdsetsArePositive` | true keeps only adsets whose offer's adsets are all positive. |
 | `onlyStoppedNextDay` | true keeps only adsets that spent on the loaded day and not on the day after (stopped that day, `RanNextDay == false`). Works only with `automationSource` `YesterdayStats` (or a past day on the Stats page); on today stats nothing passes. |
-| `statuses` | Adset statuses to keep: `Active`, `Paused`, `Killed`, `Terminated`, `Scheduled`, `Initialized`, `Sleep`, `AccountProblem` (account banned or can't spend; not a performance signal). Usually `["Active"]`, or `["Active","Paused"]`. |
+| `statuses` | Adset statuses to keep: `Active`, `Paused`, `Killed`, `Terminated`, `Scheduled`, `Initialized`, `Sleep`, `AccountProblem` (account banned or can't spend; not a performance signal), `Missing` (deleted from CK; automated presets skip these adsets). Usually `["Active"]`, or `["Active","Paused"]`. |
 | `trends` | Day-by-day ROI history type: `MinimumNotMet`, `Mixed`, `MoreNegative`, `MorePositive`, `AlwaysPositive`, `AlwaysNegative`. |
 | `profitTrends` | Profit direction: `Flat`, `Up`, `Down`. |
 | `trafficProviders` | `Facebook`, `Tiktok`, `Taboola`. |

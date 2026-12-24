@@ -65,6 +65,10 @@ When a traffic account goes into Problem (banned or unable to spend), CK sets ev
 
 While an adset is AccountProblem the **only** action that works is a replicate to another account (`submit_adset_replicates`, `submit_adset_replicates_with_budget`). It works even if the adset was Killed before the problem and even if it did not spend today. Kills, pauses, activations, budget and cap changes, duplicates and clones may still be accepted, but nothing is sent to the traffic network and the adset does not change, so don't submit them. To save a winner from a banned account, replicate it to a healthy account.
 
+### Missing adsets (no tool works)
+
+**Missing** means the adset still has stats but was deleted from CK, usually because it was deleted on the traffic network. It has no budget, cap or change history, and every tool here answers that the adset is not found. A person can still replicate it or transfer it to another account in the CK UI, so suggest that when a Missing adset was a winner.
+
 ### Clone budget
 
 **50 USD a day is the default clone budget** (it is what `submit_adset_clones_with_cap` always uses). When the user gives a budget, use theirs. When you choose it yourself:
