@@ -1,7 +1,7 @@
 {
   "name": "arbo-skills",
-  "version": "1.59.3",
-  "description": "CK arbo skills: adplexity, adset actions, cap scout, competitor scout, dashboards, image prompts, image prompt rotation, memory, scripts, scripts rebalance, stats queries, title creator, title scout, title templates",
+  "version": "1.60.0",
+  "description": "CK arbo skills: adplexity, adset actions, cap scout, competitor scout, dashboards, image prompts, image prompt rotation, memory, own images and videos, scripts, scripts rebalance, stats queries, title creator, title scout, title templates",
   "author": {
     "name": "aco228"
   }

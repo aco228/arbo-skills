@@ -141,6 +141,7 @@ Which adsets are in the list: **every adset of the division that has stats on an
 | `Country` | string | ISO country code. |
 | `Language` | string | Language code. |
 | `HasMultiCountry` | bool | Targets more than one country. |
+| `InsideCountries` | `IReadOnlyCollection<string>?` | The other countries the article also targets besides `Country`. `null` when it targets one country. Stats are not split by country. |
 | `IsGeolocked` | bool | Geolocked. |
 | `Name` | string | **Theme name of the article, else vertical name**, else `"DELETED"`. Not the adset name. |
 | `CountryAndVertical` | string | `"<COUNTRY>-<Name>"`, e.g. `"US-Cars"`. |
@@ -150,6 +151,7 @@ Which adsets are in the list: **every adset of the division that has stats on an
 | `ChannelId` | string? | Google AdSense channel of the RSOC article: the key the article's revenue is tracked by. Plumbing, rarely useful for analysis; mainly for matching an adset to AdSense revenue data. `null` when the adset has none. |
 | `IsArticleDeleted` | bool | Article deleted. |
 | `ImagePromptName` | string? | Name of the saved image prompt (see `list_image_prompts`) that generated the adset's creative. `null` = the default prompt, or no saved prompt (another image pipeline, or an adset created before prompt tracking started on 2026-09-26). Clones keep their source's value. |
+| `CreativeType` | `AdsetCreativeType` | `Image` or `Video`: what the adset's ad is. `Image` unless the adset was launched with the user's own video. Copies in the same account keep it; a replicate or transfer to another account gets a generated image. |
 | `Title` | string | The published title (ad text) in the original language. |
 | `Anchor` | string | The published title (ad primary text) in English. |
 | `Url` | string | Landing URL. |
@@ -161,7 +163,7 @@ Which adsets are in the list: **every adset of the division that has stats on an
 | `Affiliate` | int | Affiliate id (a plain number, not an enum). |
 | `AffiliateName` | string | Affiliate name. The easiest thing to compare. |
 | `AffiliateModel.FeedType` | `AffiliateFeedType` | Feed (FLW, OH, Yahoo, ...). |
-| `AffiliateModel.AccountType` | `TrafficAccountType` | Account family the affiliate is configured for (FLW, OH, Yahoo, ...). A script transfer goes only to accounts of this `Type` **and** of the same `TrafficProvider`; an MCP replicate (`submit_adset_replicates`) needs this `Type` and may go to another `TrafficProvider` the affiliate can publish to (e.g. Facebook to Tiktok). Was `FacebookAccountType` before; that name no longer compiles. |
+| `AffiliateModel.AccountType` | `TrafficAccountType` | Account family the affiliate is configured for (FLW, OH, YahooCodefuel, ...). A script transfer goes only to accounts of this `Type` **and** of the same `TrafficProvider`; an MCP replicate (`submit_adset_replicates`) needs this `Type` and may go to another `TrafficProvider` the affiliate can publish to (e.g. Facebook to Tiktok). Was `FacebookAccountType` before; that name no longer compiles. |
 | `AffiliateModel.Domain`, `.Prefix` | string | Affiliate domain and prefix. |
 
 ### Siblings (other loaded adsets of the same offer and country)
@@ -187,8 +189,8 @@ Killed adsets in the list count as siblings too, so `AreOfferAdsetsPositives` is
 |---|---|
 | `Changes` | `List<ChangeModel>`, newest first, at most the last 100: `.Type` (`ChangeModelType`), `.Origin` (`AdsetChangeOrigin`), `.Created` (unix **milliseconds**), `.From`/`.To` (strings; status changes hold `AdsetStatus` names, but older records can have `From` as `ACTIVE`/`PAUSED`; `GetFromDouble()`/`GetToDouble()` give dollars), `.IsBudget()`, `.ResetTimeUtc` (unix milliseconds or null, when a timed change reverts), `.Comment`, `.Stats` (`StatSnapshot`, see "Intraday snapshots": the adset's cumulative stats of that day at the moment the change was applied, e.g. `.Stats.Profit`; null for changes before 2026-09-30 or when the day had no stats yet; resets and the early-morning activation carry it too). |
 | `Copies` | `List<AdsetCopyModel>`, adsets made from this one (clone, cap clone, transfer, replicate), newest first, at most the last 100. Empty when none: `.AdsetId` (the new adset), `.Type` (`AdsetOrigin`), `.ChangedBy` (`AdsetChangeOrigin?`, null when unknown), `.Created` (unix **milliseconds**), `.HoursAgo`, `.TrafficProvider`, `.ActId`, `.AccountName`, `.CampaignId`, `.Country`, `.Budget` and `.CapValue` (what the copy started with, in **cents**), `.TagName`, `.Stats` (`StatSnapshot`, this adset's day so far when the copy was created; null for older copies). An entry appears once the copy exists on the traffic source, so a request still in the queue is not here: for cooldowns use `LastCloneUtcHours` / `LastTransferUtcHours`. It says nothing about how the copy did: look that up by `.AdsetId` among the loaded adsets. |
-| `LastChangeType` | `ChangeModelType?`, the most recent change. |
-| `LastChangeDays` | Days since the last change. |
+| `LastChangeType`, `LastChangeDays`, `LastChangeHours` | **Not filled in queries** (always `null` and 0), they are for scripts. Use `Changes`, e.g. `x.Changes.FirstOrDefault(c => c.IsBudget())`. |
+| `IntradayStats`, `SnapshotSummary` | Filled only by the Stats page. In queries `IntradayStats` is all zeros and `SnapshotSummary` is `null`. Use `SumLastDays(n)` and `Snapshots`. |
 | `GetLastBudgetIncreaseInHours()`, `GetLastBudgetDecreaseInHours()`, `GetLastCapIncreaseInHours()`, `GetLastCapDecreaseInHours()`, `GetLastStatusChangeInHours()` | Hours since that change; `double.MaxValue` if it never happened. Launch is not recorded as a status change, so a never-changed adset returns `double.MaxValue`. |
 | `GetLastBudgetChangeInHours()` / `GetLastBudgetChangeInDays()` | `double?`, null if never. |
 | `GetLastChangeInHours(ChangeModelType type, double? default = null)` / `GetLastChangeInDays(...)` | Generic versions. Return `default` when the change never happened (null if omitted). For cooldown checks pass `double.MaxValue`, never 0: with 0 every never-changed adset looks "just changed". |
@@ -216,7 +218,7 @@ Killed adsets in the list count as siblings too, so `AreOfferAdsetsPositives` is
 | `PredictedProfitUtc` | `DateTime?` | When `PredictedProfit` was made (UTC); `null` with it. |
 | `VsYesterday` | `VsYesterdayStat?` | Today against **yesterday at the same time**: yesterday's stats as they were 24 hours before the latest stats collection, next to today's current stats. `null` when the adset had no stats yesterday at that time (so also for adsets started since), or when today and yesterday are not both loaded. Always check for `null`. Example: `ad.VsYesterday is { } vs && vs.Profit < -20` = profit is $20 behind yesterday at this time. |
 
-`StatSnapshot` members (same type as `ChangeModel.Stats`): `TimeUtc` (`DateTime`, UTC), `HoursAgo` (hours since the snapshot), `Minute` (minutes since UTC midnight of the stats day), `Revenue`, `Spend`, `Profit` (dollars), `ROI` (percent, 0 without spend), `RevenueCents`, `SpendCents` (cents), `Clicks`, `Conversions`, `Impressions` (`int?`, `null` for snapshots taken before 2026-12-12), `PredictedProfit`, `PredictedProfitError` (`double?`, experimental: the end-of-day profit predicted when that snapshot was taken and its usual miss; `null` before 2026-12-11 and when there was no prediction).
+`StatSnapshot` members (same type as `ChangeModel.Stats`): `TimeUtc` (`DateTime`, UTC), `HoursAgo` (hours since the snapshot), `Minute` (minutes since UTC midnight of the stats day), `Revenue`, `Spend`, `Profit` (dollars), `ROI` (percent, 0 without spend), `RevenueCents`, `SpendCents` (cents), `Clicks`, `Conversions`, `Impressions` (`int?`, `null` for snapshots taken before 2026-12-12), `PredictedProfit`, `PredictedProfitError` (`double?`, experimental: the end-of-day profit predicted when that snapshot was taken and its usual miss; `null` before 2026-12-11 and when there was no prediction; `PredictedProfitCents` and `PredictedProfitErrorCents` are the same as whole cents).
 
 `VsYesterdayStat` members: `TodayUtc` (latest stats collection, UTC), `YesterdayUtc` (time of the yesterday snapshot used, at or before `TodayUtc` - 24h), `Today` and `Yesterday` (the two states, each with `Spend`, `Revenue`, `Profit` in dollars, `ROI` in percent, `Clicks`, `Conversions`, `Impressions`, `CTR`, `CR` in percent, `CostPerClick`, `RPC`, `CostPerConversion`, `PricePerConversion`, `ProfitPerConversion` in cents, `CPM`, `RPM`, `IRPM` in dollars per 1000), `HasImpressions` (false when yesterday's snapshot has no impressions, i.e. taken before 2026-12-12; then `Yesterday.Impressions` is 0). The change today - yesterday, in each metric's own unit (ROI, CTR and CR in percentage points): `Spend`, `Revenue`, `Profit`, `Clicks`, `Conversions` (`double`), and `ROI`, `Impressions`, `CTR`, `CR`, `CostPerClick`, `RPC`, `RPM`, `CostPerConversion`, `PricePerConversion`, `ProfitPerConversion`, `CPM`, `IRPM` (`double?`: `null` when either side has nothing to divide by, e.g. `ROI` when either day has no spend, `CTR`/`CPM`/`IRPM`/`Impressions` without impressions). All values are UTC-day totals so far, the same as `Profit.Value`.
 
@@ -250,7 +252,7 @@ When a query returns whole `ad` objects, `Snapshots` and `SnapshotsByDay` are le
 | `IRPM` | Dollars per 1000 impressions. |
 | `CostToRevenueRatio`, `ClickToRevenueRatio`, `Margin`, `PTQS` | Ratios and quality score. |
 
-Shortcuts: `CurrentBudgetInt` (today's budget in cents), `OverallRevenue`, `OverallProfit`, `OverallCost` (sums in dollars), `ROIOverall` (percent), `CTROverall`, `HistoryCount` (days with data).
+Shortcuts: `CurrentBudgetInt` (today's budget in cents), `OverallRevenue`, `OverallProfit`, `OverallCost` (sums in dollars), `ROIOverall` (percent), `CTROverall`, `CROverall` (percent), `HistoryCount` (days with data).
 
 ## 4. `AverageValue`: every metric
 
@@ -281,14 +283,15 @@ One value per loaded day, **newest first**.
 Enums change during development: these lists are a snapshot and can be out of date. `get_stat_response_adset_definition` returns the current values (read from the code on every call); to see which values actually occur in the division, run a stats query that returns the distinct values. Affiliates are data, not an enum: compare `AffiliateName` or `AffiliateModel.FeedType`, and use `get_affiliate_providers` / `get_affiliate_feed_types` for what the division supports.
 
 - `AdsetStatus`: `Unknown`, `Initialized`, `Active`, `Scheduled`, `Killed`, `Paused`, `Terminated` (permanent kill set by a person in the UI; treat as killed, never changeable), `Sleep`, `AccountProblem` (the adset's account is banned or can't spend; old status comes back when the account recovers; not a performance signal, only a replicate to another account works), `Missing` (has stats, but the adset was deleted from CK, usually because it was deleted on the traffic network; stopped for good, no budget, tags or change history)
-- `TrafficProvider`: `Unknown`, `Undefined`, `Facebook`, `Taboola`, `Tiktok`
+- `TrafficProvider`: `Unknown`, `Undefined`, `Facebook`, `Taboola`, `Tiktok`, `AdsPopin`
 - `AdsetOrigin` (named `FacebookAdsetOrigin` before; that name no longer compiles): `Unknown`, `RegularPublish`, `LostAndFound`, `AiCloneAdset`, `AiCloneWithCap`, `AiReplicate`, `TrafficAdsetClone`, `TrafficAdsetCloneWithCap`, `TrafficAdsetCloneToCountry`, `TransferToAccount`, `TransferToTiktok`, `TransferToTaboola`, `TransferToAdsPopin`, `TrafficAdsetReplicate` (new ads in the same account from the "Replicate" and "Kill and replicate" actions; before 2026-12-22 these were `RegularPublish`), `Ui_CountryPublish`
+- `AdsetCreativeType`: `Image`, `Video`
 - `ChangeModelType`: `Status`, `BudgetDecrease`, `BudgetIncrease`, `CapDecrease`, `CapIncrease`
-- `AdsetChangeOrigin`: `Default`, `Reset`, `UI`, `Script`, `AIChange`, `Preset` (the older preset automation), `HourRule`, `Yesterday`, `EndOfDay`, `FacebookSync` (status copied from Facebook: Active in CK but paused or removed on Facebook, marked Killed)
+- `AdsetChangeOrigin`: `Default`, `Reset`, `UI`, `Script`, `AIChange`, `Preset` (the older preset automation), `HourRule`, `Yesterday`, `EndOfDay`, `FacebookSync` (status copied from Facebook: Active in CK but paused or removed on Facebook, marked Killed), `TiktokSync`, `TaboolaSync`, `AdsPopinSync` (the same for those networks), `InitializedStart` (an adset published paused was started by CK at its planned time), `SleepRule` (put to sleep or woken by the division's sleep rules), `AccountProblem` (moved into or out of `AccountProblem` with its account)
 - `TrendDirection`: `Flat`, `Up`, `Down`
 - `AdsetCollectionTrend`: `MinimumNotMet`, `Mixed`, `MoreNegative`, `MorePositive`, `AlwaysPositive`, `AlwaysNegative`
-- `AffiliateFeedType`: `Unknown`, `FLW`, `OH`, `Yahoo`, `WordlineSearchRsoc`, `SearchRsoc2`, `SearchRsoc3`, `N2sJam`, `SearchRsocSt`, `FlwVoluum`
-- `TrafficAccountType`: `Unknown`, `FLW`, `OH`, `Yahoo`, `MiraSearch`
+- `AffiliateFeedType`: `Unknown`, `FLW`, `OH`, `Yahoo`, `WordlineSearchRsoc`, `SearchRsoc2`, `SearchRsoc3`, `N2sJam`, `SearchRsocSt`, `FlwVoluum`, `TakuYahoo`, `YahooMediaWave`, `YahooRise`, `OHMulti` (OH with up to 4 search queries in one url, same accounts as OH)
+- `TrafficAccountType`: `Unknown`, `FLW`, `OH`, `YahooCodefuel` (was `Yahoo`; that name no longer compiles), `MiraSearch`, `YahooTaku`, `YahooMediaWave`, `YahooRise`
 - `ArticleCategoryType`: `Unknown`, `Auto`, `Beauty`, `Education`, `Employment`, `Finance`, `Health`, `HomeImprovement`, `Law`, `Lifestyle`, `Miscellaneous`, `RealEstate`, `Services`, `Shopping`, `Technology`, `Travel`
 - `AverageTrendType`: `Unknown`, `More`, `Less`
 
