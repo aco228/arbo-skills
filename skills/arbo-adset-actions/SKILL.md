@@ -17,7 +17,7 @@ This skill is self-contained and needs only the CK MCP tools. The MCP connection
 |---|---|---|
 | `submit_adset_kills` | Status → Killed (stopped, no planned return) | Only `AdsetId` and `Comment`. Any adset that is not already killed or terminated. |
 | `submit_adset_pauses` | Status → Paused (cooldown, comes back by itself) | `HoursToReset`: 1 to 20 hours, **default 10**; after it the adset is activated again automatically. Not for paused, killed or terminated adsets. |
-| `submit_adset_activations` | Status → Active | `NewBudget`: optional **USD**, 1.5 to 300, **not above** the adset's current budget; null = keep the current budget. Paused or killed adsets only, never terminated ones. |
+| `submit_adset_activations` | Status → Active | `NewBudget`: optional **USD**, 1.5 to 300, **not above** the adset's current budget; null = keep the current budget. Paused or killed adsets only, never terminated ones. Refused for an adset killed because its Facebook page was unpublished: the same adset is made again on another page, use that one. |
 | `submit_adset_budget_changes` | Daily budget | `NewBudgetUsd`: **USD**, 1.5 to 300. Optional `HoursToReset`: 1 to 24 (see *Timed changes*). Active adsets only. |
 | `submit_adset_cap_changes` | Cost cap | `NewCapInCents`: **cents**, 2 to 350 (45 = 0.45 USD). Optional `HoursToReset`: 1 to 24. Active adsets that already have a cap. |
 | `submit_adset_cap_and_budget_changes` | Both, in one action | `NewBudgetUsd` (USD) and `NewCapInCents` (cents). Optional `HoursToReset`: 1 to 24, resets both. Active capped adsets. |
